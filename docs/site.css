@@ -1,0 +1,61 @@
+/* Fabriture site: base, phone layout, reveal animation. Page markup keeps the approved prototype's inline styles. */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#FFFFFF;color:#2B241D;font-family:Manrope,system-ui,sans-serif}
+a{color:#6F5A44}a:hover{color:#2B241D}
+img{max-width:100%}
+*:focus-visible{outline:2px solid #6F5A44;outline-offset:3px}
+header{position:sticky;top:0;z-index:50}
+.burger{display:none;width:44px;height:44px;border-radius:22px;border:1px solid #6F5A44;background:#fff;color:#6F5A44;align-items:center;justify-content:center;cursor:pointer;justify-self:end}
+.burger svg{width:22px;height:22px}
+.services-row{max-width:900px;text-align:center;font-size:15px;line-height:2;color:#4A3E32}
+.services-row>span:first-child{font-weight:700;color:#2B241D}
+.services-row a{color:#6F5A44;text-decoration:none;font-weight:500}
+.services-row a:hover,.services-row a[aria-current]{text-decoration:underline;font-weight:700}
+.services-row .sep{color:#B9AB93}
+.svc-work{display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:#2B241D}
+.svc-work span{font-size:17px;font-weight:800;text-align:center}
+.btn{height:48px;padding:0 22px;border-radius:24px;border:1px solid #1E1E1E;background:#6F5A44;color:#fff;text-decoration:none;font-size:15px;font-weight:600;display:inline-flex;align-items:center}
+.btn-o{background:#fff;color:#6F5A44;border-color:#6F5A44}
+[data-open]{transition:transform .25s ease}
+[data-open]:hover{transform:translateY(-3px)}
+#album[hidden]{display:none!important}
+body.noscroll{overflow:hidden}
+
+/* reveal on scroll (only when JS adds .rv) */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* ---------- tablet / phone ---------- */
+@media (max-width:1000px){
+  header{grid-template-columns:auto 1fr auto!important;gap:12px!important;padding:12px 18px!important}
+  header>a:first-child img{height:42px!important}
+  .burger{display:inline-flex}
+  header>nav{order:10;display:none!important;grid-column:1/-1;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:8px 0 6px}
+  header.open>nav{display:flex!important}
+  header>nav a{justify-content:center}
+  header>div{justify-self:end}
+  header>div button{display:none!important}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  section{padding-top:52px!important;padding-bottom:52px!important}
+  h1{font-size:36px!important;line-height:1.1!important}
+  h2{font-size:28px!important;line-height:1.15!important}
+  header>div a{height:40px!important;padding:0 14px!important;font-size:14px!important}
+  header>a:first-child img{height:36px!important}
+  /* fixed multi-column grids -> 1 or 2 columns */
+  [style*="repeat(3, minmax(0,1fr))"]{grid-template-columns:1fr!important}
+  [style*="repeat(4, minmax(0,1fr))"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px 18px!important}
+  [style*="repeat(auto-fill, minmax(260px"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:32px 18px!important}
+  [style*="repeat(auto-fit, minmax(300px"],[style*="repeat(auto-fit, minmax(260px"],[style*="repeat(auto-fit, minmax(240px"],[style*="repeat(auto-fit, minmax(210px"]{grid-template-columns:1fr!important}
+  [style*="repeat(auto-fit, minmax(220px"],[style*="repeat(auto-fit, minmax(190px"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  [data-open] span span:first-child{font-size:16px!important}
+  [data-open] span span:last-child{font-size:13px!important}
+  .svc-work span{font-size:15px}
+  /* home circles: 2 rows-friendly */
+  #works [data-pick]{flex:1 1 40%!important;max-width:46%!important}
+  #album img[data-a="img"]{max-height:62vh!important}
+}
+#album{z-index:100!important}
+@media (max-width:640px){#album [data-a="thumbs"]{overflow-x:auto;justify-content:flex-start!important;flex-wrap:nowrap!important;padding-bottom:4px}#album [data-a="thumbs"] button{flex:0 0 auto}}

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Fabriture — роботи</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF;color:#2B241D;font-family:Manrope,system-ui,sans-serif}
+a{color:#6F5A44}a:hover{color:#2B241D}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column; background: #FFFFFF">
+<header style="display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 24px; padding: 18px clamp(20px, 4vw, 64px); background: #F6EFE6; border-bottom: 1px solid #DDD0B6">
+<a href="Main.dc.html" style="display: flex; align-items: center; height: 52px"><img src="/_blob/4bca0aafd5ceba6ee59246ac0d2f3b01" alt="Fabriture — меблі на замовлення" style="height: 52px; width: auto"></a>
+<nav style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px">
+<a href="Works.dc.html" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #6F5A44; background: #FFFFFF; color: #6F5A44; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center">Роботи</a>
+<a href="Main.dc.html" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #1E1E1E; background: #6F5A44; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center">Як ми працюємо</a>
+<a href="About.dc.html" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #1E1E1E; background: #6F5A44; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center">Про нас</a>
+<a href="Apps.dc.html" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #1E1E1E; background: #6F5A44; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center">Застосунки</a>
+<a href="#contacts" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #1E1E1E; background: #6F5A44; color: #fff; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center">Контакти</a>
+</nav>
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px">
+<button type="button" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #6F5A44; background: #FFFFFF; color: #6F5A44; font: 600 15px Manrope, sans-serif">UA</button>
+<a href="#contacts" style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #6F5A44; color: #6F5A44; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center; background: #FFFFFF">Написати нам</a>
+</div>
+</header>
+
+<section style="padding: 72px clamp(20px, 4vw, 64px) 28px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center">
+<h1 style="margin: 0; font-size: clamp(38px, 5vw, 56px); line-height: 1.05; font-weight: 800">Наші роботи</h1>
+<p style="margin: 0; max-width: 640px; font-size: 18px; line-height: 1.6; color: #4A3E32">Квартири, будинки й комерційні простори, для яких ми спроєктували, виготовили й змонтували меблі. Натисніть на коло, щоб переглянути фото.</p>
+</section>
+
+<section style="padding: 24px clamp(20px, 4vw, 64px) 88px">
+<div style="max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 48px 40px">
+<sc-for list="{{items}}" as="w" hint-placeholder-count="12">
+<button type="button" onClick="{{w.open}}" aria-label="Відкрити фото: {{w.t}}" style="background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 14px; font-family: Manrope, sans-serif; color: #2B241D">
+<img src="{{w.img}}" alt="{{w.t}}" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%; border: 1px solid #1E1E1E; box-sizing: border-box">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="font-size: 19px; font-weight: 800">{{w.t}}</span>
+<span style="font-size: 15px; font-weight: 500; color: #6F5A44">{{w.types}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{more}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: center; margin-top: 56px"><button type="button" onClick="{{showAll}}" style="height: 52px; padding: 0 28px; border-radius: 26px; border: 1px solid #1E1E1E; background: #6F5A44; color: #FFFFFF; font: 700 16px Manrope, sans-serif; cursor: pointer">{{moreLabel}}</button></div>
+</sc-if>
+</section>
+
+<section style="background: #F6EFE6; border-top: 1px solid #DDD0B6; border-bottom: 1px solid #DDD0B6; padding: 56px clamp(20px, 4vw, 64px)">
+<div style="max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; text-align: center">
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 56px; line-height: 1; font-weight: 800; color: #6F5A44">150+</span><span style="font-size: 16px; color: #4A3E32">виконаних об'єктів</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 56px; line-height: 1; font-weight: 800; color: #6F5A44">6+</span><span style="font-size: 16px; color: #4A3E32">років досвіду</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 56px; line-height: 1; font-weight: 800; color: #6F5A44">12+</span><span style="font-size: 16px; color: #4A3E32">комерційних просторів</span></div>
+</div>
+</section>
+
+<section style="padding: 88px clamp(20px, 4vw, 64px) 24px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<h2 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 800">Як ми працюємо</h2>
+<a href="Main.dc.html" style="height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid #6F5A44; color: #6F5A44; text-decoration: none; font-weight: 600; display: flex; align-items: center">Детальніше →</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px">
+<div style="background: #6F5A44; color: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="font-size: 32px; line-height: 1; font-weight: 800">1</span><svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13v10M42 13v10"/><path d="M6 18h36"/><path d="M10 15l-4 3 4 3M38 15l4 3-4 3"/><rect x="4" y="28" width="40" height="10" rx="1.5"/><path d="M10 28v4M16 28v6M22 28v4M28 28v6M34 28v4M40 28v6"/></svg></div>
+<div style="font-size: 17px; font-weight: 800; line-height: 1.25">Замір і консультація</div>
+</div>
+<div style="background: #6F5A44; color: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="font-size: 32px; line-height: 1; font-weight: 800">2</span><svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="14" width="28" height="28" rx="1"/><path d="M28 14v28"/><path d="M24 26v4M32 26v4"/><path d="M14 7h28M14 4v6M42 4v6"/><path d="M7 14v28M4 14h6M4 42h6"/></svg></div>
+<div style="font-size: 17px; font-weight: 800; line-height: 1.25">Проєкт</div>
+</div>
+<div style="background: #6F5A44; color: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="font-size: 32px; line-height: 1; font-weight: 800">3</span><svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h24v14H16l-6 5v-5H5z"/><path d="M33 17h10v14h-4v5l-6-5H20v-4"/></svg></div>
+<div style="font-size: 17px; font-weight: 800; line-height: 1.25">Доводимо до ідеалу разом</div>
+</div>
+<div style="background: #6F5A44; color: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="font-size: 32px; line-height: 1; font-weight: 800">4</span><svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 14h24l-4 18H18z"/><path d="M18 32l2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3"/><path d="M18 12h-8a4 4 0 0 0-4 4v14a4 4 0 0 0 4 4h8z"/><path d="M10 19h4v8h-4z"/></svg></div>
+<div style="font-size: 17px; font-weight: 800; line-height: 1.25">Виготовлення</div>
+</div>
+<div style="background: #6F5A44; color: #fff; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span style="font-size: 32px; line-height: 1; font-weight: 800">5</span><svg width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h24a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H6z"/><path d="M34 14h5v6h-5"/><path d="M39 17h6"/><path d="M12 22l-3 14h10l2-14"/><path d="M7 36h14v6H7z"/><path d="M22 22v4"/></svg></div>
+<div style="font-size: 17px; font-weight: 800; line-height: 1.25">Монтаж</div>
+</div>
+</div>
+</section>
+
+<section id="contacts" style="padding: 88px clamp(20px, 4vw, 64px) 72px; display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: left">
+<h2 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 800">Напишіть нам</h2>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 48px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #6F5A44; color: #6F5A44; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #6F5A44; font-size: 13px">Телефон</span><span style="font-weight: 700; font-size: 17px; color: #2B241D">+380 00 000 00 00</span></span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #6F5A44; color: #6F5A44; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #6F5A44; font-size: 13px">Пошта</span><span style="font-weight: 700; font-size: 17px; color: #2B241D">info@fabriture.com</span></span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #6F5A44; color: #6F5A44; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8"/></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #6F5A44; font-size: 13px">Instagram</span><span style="font-weight: 700; font-size: 17px; color: #2B241D">@fabriture_lviv</span></span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+<a href="#contacts" style="height: 52px; padding: 0 22px; border-radius: 26px; background: #6F5A44; color: #fff; border: 1px solid #1E1E1E; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg>Telegram</a>
+<a href="#contacts" style="height: 52px; padding: 0 22px; border-radius: 26px; background: #6F5A44; color: #fff; border: 1px solid #1E1E1E; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c5 0 8 2.5 8 7.5S17 18 12 18l-4 3v-3.5C5.5 16.5 4 14 4 10.5 4 5.5 7 3 12 3z"/><path d="M9.5 8c.5 2 2 3.5 4.5 4.5"/></svg>Viber</a>
+<a href="#contacts" style="height: 52px; padding: 0 22px; border-radius: 26px; background: #6F5A44; color: #fff; border: 1px solid #1E1E1E; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9.5 9c.3 2 2.2 4.3 5 5"/></svg>WhatsApp</a>
+<a href="https://www.instagram.com/fabriture_lviv/" style="height: 52px; padding: 0 22px; border-radius: 26px; background: #6F5A44; color: #fff; border: 1px solid #1E1E1E; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8"/></svg>Instagram</a>
+<a href="mailto:info@fabriture.com" style="height: 52px; padding: 0 22px; border-radius: 26px; background: #6F5A44; color: #fff; border: 1px solid #1E1E1E; text-decoration: none; font-weight: 700; display: flex; align-items: center; gap: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Пошта</a>
+</div>
+<div style="font-size: 15px; color: #4A3E32">Працюємо у Львові та області</div>
+<a href="Privacy.dc.html" style="font-size: 14px; color: #6F5A44">Політика конфіденційності</a>
+</section>
+
+<sc-if value="{{isOpen}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Фото роботи" style="position: fixed; inset: 0; z-index: 50; background: rgba(30,30,30,0.94); color: #FFFFFF; display: flex; flex-direction: column; padding: 20px clamp(20px, 4vw, 64px); box-sizing: border-box; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 20px; font-weight: 800">{{album.title}}</span><span style="font-size: 14px; color: #DDD0B6">{{album.place}}</span></div>
+<div style="display: flex; align-items: center; gap: 16px"><span style="font-size: 14px; color: #DDD0B6">{{album.counter}}</span>
+<button type="button" onClick="{{close}}" aria-label="Закрити" style="width: 48px; height: 48px; border-radius: 24px; border: 1px solid #DDD0B6; background: transparent; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+</div>
+<div style="flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 16px">
+<sc-if value="{{album.multi}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{album.prev}}" aria-label="Попереднє фото" style="flex: 0 0 48px; width: 48px; height: 48px; border-radius: 24px; border: 1px solid #DDD0B6; background: transparent; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></sc-if>
+<img src="{{album.img}}" alt="{{album.title}}" style="max-width: 100%; max-height: 100%; min-width: 0; object-fit: contain; border-radius: 10px">
+<sc-if value="{{album.multi}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{album.next}}" aria-label="Наступне фото" style="flex: 0 0 48px; width: 48px; height: 48px; border-radius: 24px; border: 1px solid #DDD0B6; background: transparent; color: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></sc-if>
+</div>
+<div style="display: flex; justify-content: center; gap: 10px">
+<sc-for list="{{album.thumbs}}" as="th" hint-placeholder-count="2">
+<button type="button" onClick="{{th.pick}}" aria-label="Показати це фото" style="background: none; border: 0; padding: 0; cursor: pointer"><img src="{{th.img}}" alt="" style="{{th.st}}"></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4300}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { all: false, open: null, idx: 0 }; }
+componentDidMount() {
+  try { const h = (window.location.hash || '').replace('#', ''); if (h && this.byId(h)) this.setState({ open: h, idx: 0 }); } catch (e) {}
+}
+data() { return [
+{id:'o10',t:'Пустомити',types:'кухня · шафи · ванна',frames:['/_blob/b46b41d172090ead0b4c6010655da096','/_blob/c9c48f5d19fd544bd62b623d2a41b2e1','/_blob/3dd50582dae35f6ab8bea14e41e8deb2','/_blob/16e651863baf5831aed381dd2f5abe58','/_blob/e905ee279ff81c9fccfb5124ce4b2f0c','/_blob/70260d027683493a72e68e9db6f99175','/_blob/36733a72e2d26eaf2fb4891ff055627c','/_blob/25dd906a2b2eff2d8e153cb8e066260d']},
+{id:'o04',t:'ЖК Сад',types:'кухня · шафи · спальня · ванна',frames:['/_blob/5d0ad738b340a2452fe197cfcb52ab3f','/_blob/526e4045abf652277ad673aa74d02c05','/_blob/119cd5ed7ba380a25627d06d957bcec3','/_blob/4b72f9d878997ac955e2908af2a9fe40','/_blob/c0d950eb6186cf4b2e00cd797b33639b','/_blob/d3a92baedc6c6c10d466aedf13d9abff','/_blob/5dd45884252ce703ce96f3366c04b3a1','/_blob/46d9fc4a17bf4758032d201bce801a7c']},
+{id:'o02',t:'ЖК Perfect Loft',types:'кухня · спальні · ванна · шафи',frames:['/_blob/be1cdf7e65ed99f36a8a2dd7852872f1','/_blob/3d76370d270a0140e24aa262443cf880','/_blob/cfb5161adfa4ab335ece7c1af11e1870','/_blob/94c68a2bc7bfe8dc0c8bee13afeb020c','/_blob/4e34561c30ed920eb99878d266231785','/_blob/c8f7bcbf0c5d9ab8614638e518a2ba61','/_blob/2bd5f59bf4337ab5dd4ea8a333abcc0c','/_blob/44200f87306f71991cc98f9c64d74308']},
+{id:'o03',t:'ЖК Сад',types:'кухня · шафи · спальня · ванна',frames:['/_blob/b246e989bc1e5206660a60c81dda62af','/_blob/1f94772a950cb606023c2fd747f4d962','/_blob/69fc5a0eb5be51893f6279946a95df2a','/_blob/257a6222edecbc4f7506cdeb32c774a6','/_blob/ee54e7dc9daa485f4c09e7fb46132592','/_blob/4862afa28b739f1eff6dc2a3e835c4de','/_blob/d42428fa58dfa9c677c3afe67fd337db','/_blob/f889b8e90905cff9620e1d371e14da23']},
+{id:'o11',t:'вул. Стрийська',types:'кухня · санвузол · шафа',frames:['/_blob/ade408f93412d7ad8431bff59e63925f','/_blob/2aac5657d111a1cb6ab04eb4db339e37','/_blob/c78ad04149979aafe5d9ec96a703b605','/_blob/6f0a971e5773918b483cc7e678983d59','/_blob/5db3883b6d89147f038c0e7a27673ab0','/_blob/051816ae5426a4d5fbf283885017254c']},
+{id:'o00',t:'ЖК S78',types:'кухня · спальня · гардеробна · ванна',frames:['/_blob/a9537467f5332e004a338d1651fa85ed','/_blob/35ef7c0863cdad63a89e1c0aa3429bfa','/_blob/4df0766a40021c422877c4510a7a8005','/_blob/55d86aedddc9b1e93ac4a41742612558','/_blob/9a34e471df0e701cded598dcbdbbf200','/_blob/bc64c2ad9405e9844b1cd8adc5de17fb','/_blob/83e8f1c7fb534a2aa3adcfd0a19910b1','/_blob/f2f32588dba6ceb2172431721f8a1ef8']},
+{id:'o01',t:'ЖК City',types:'кухня · гардеробна · ванна · спальня',frames:['/_blob/12073a516b7d165cf56098bf63ec31ca','/_blob/7ea55b5c72a46de20e8fbeb315660615','/_blob/1ba575268b9c4eeed01c4d4c600133ee','/_blob/5c8969d70404be4451fca9dd7261d182','/_blob/c6585949427c90ea937af68ebe939def','/_blob/a7db94bb1dca8fe45fa4045abf4e5559','/_blob/036eea0d4f6ce31f9fbcc8fe97138dbc','/_blob/66c5c09e78ec739a34829bdb47fef4ec']},
+{id:'o05',t:'ЖК Парус Сіті',types:'кухня · ванна · шафи · спальня',frames:['/_blob/b4472b0e21c405567f82c82b9650bccb','/_blob/f1f2e21b8073835c20749c0fe282f4ac','/_blob/9036dc004683dde82fb4af42ef4c1579','/_blob/61bb4b9be1bb6f02890ad8ee513cc656','/_blob/6b4a2d610080a9e4b6aa055f0c1e37d7','/_blob/d9e02c3e89a69899ea056ce5697ea80d','/_blob/5b2475d3c8d7097f04e8c694e1abacb6','/_blob/0db109eb47db0f1528c047a7bd76b2ae']},
+{id:'o12',t:'Апартаменти Mil Town',types:'кухня · шафи · вітальня',frames:['/_blob/acb78186cce56d7db7b108e894c498f0','/_blob/b9fcfe54de53c7a400d2b1879141d872','/_blob/95281c27e57c118a849e7868377daf53','/_blob/e8e1705b386655e3cb68a4c4f9144581','/_blob/d1e6087441cc16f8a63ef3edd7eb3ecc','/_blob/0e872007e95c2d50435c34f57d620051']},
+{id:'o06',t:'Котедж, вул. Янева',types:'кухня · гардеробна · ванна · панелі · стелажі',frames:['/_blob/bf1109b26cf6652e55944b2286747d10','/_blob/ee35bf731f897401ac56c74ff268fab0','/_blob/b3e8330805ed2eece1882d18676df9f3','/_blob/f95e7e84dfd8e1ed3fc9766d823040b8','/_blob/0466a4b3da99de6c0544ef73f2581155','/_blob/1c22737a3d5582696ec90e600ddc625c','/_blob/3fc3947d1c55a543de31f20ee41e0721','/_blob/b9cac50d7311cca9f32361d722215d63']},
+{id:'o07',t:'ЖК Велика Британія',types:'кухня · вітальня · передпокій',frames:['/_blob/316848806a059b1f92b1015d0b719f11','/_blob/6db7b9221311e3865129c3f67e56b7b7','/_blob/81ab90df1688303b94a74093344dfced','/_blob/bb7a8e3daace24f20543ebaa7c0c03c0','/_blob/82f0d0e91c0db4d9d225251a5dae4d5d','/_blob/8a8cbd81b17e442251f1e2756034d7ec','/_blob/982ea15fe7e6a44ef2b45b6bedeeda3c','/_blob/8e1612823f84c3a69a103f77f6938dc5']},
+{id:'o09',t:'Падел-клуб',types:'рецепція · зона відпочинку',frames:['/_blob/cb0fe9457d109ad3d54b8816f5769607','/_blob/7b3f29e3a209296a31c0de073c481e4c','/_blob/d05ce4a3fbaf3a7c8f79e33d6614f7a0','/_blob/db2a5489085d89b95d287002c4e79818','/_blob/3b025deae5664039f1d6b724e69fe439','/_blob/d4efcdc9455614b5a1c0f493147403c1','/_blob/01c31723d19b5d8165d52b6e342f3dd1','/_blob/ad9b208f6aed4219fab890e908501b6d']},
+{id:'o22',t:'ЖК Малоголосківські пагорби',types:'кухня',frames:['/_blob/2a6c5b04f69fbbe2a75e95c508d06018']},
+{id:'o23',t:'ЖК Малоголосківські пагорби',types:'кухня',frames:['/_blob/2732d57810fda0de6471fbf79ee6d231','/_blob/f37504a69d9f599c906506f5ecc862ef']},
+{id:'o29',t:'Рудне',types:'кухня',frames:['/_blob/704baae5a9043e8af44caf2635c7bc65','/_blob/b865a642fa9dc8c7a880619c148f61bf']},
+{id:'o16',t:'ЖК Грінвіль',types:'кухня з островом',frames:['/_blob/fec65fd11779ce2ba38e5c197c54130e','/_blob/c7fa1be990c10e64c9aedcaa4c197570','/_blob/34874a26259c2d06011ead59a1f0e13b','/_blob/2015f7d64e424bfc1dcdf5cf7225a531']},
+{id:'o20',t:'ЖК на Трускавецькій',types:'кухня',frames:['/_blob/524c8fa8e7aad230f6ff5d7a1cfb5319','/_blob/6297352e5a26158535ff7ed82e42d189','/_blob/0125beb3bb095f15ceddf6d2611ef22d']},
+{id:'o35',t:'ЖК Континент',types:'ніша з підсвіткою',frames:['/_blob/c0ca579e27940af3478787e3f2ea5c32']},
+{id:'o30',t:'Рудне',types:'кухня',frames:['/_blob/d08ffcc5b34a222bee4e2610537bb89d']},
+{id:'o36',t:'ЖК Grand Village',types:'шафи',frames:['/_blob/06957e7277c602a60ca1b4aa3fd4b78e']},
+{id:'o18',t:'ЖК Avalon 2Day',types:'кухня · шафи · передпокій',frames:['/_blob/bd151bef0f04827971c80a387aa4c284','/_blob/f69d7a1dd5e9f2b6471cb6087d17160a','/_blob/b50bc157cd7f337e3048eb6749401691','/_blob/68d68e7620b07c270af648dedfcf1274']},
+{id:'o25',t:'Кондитерська',types:'рецепція · вітрина',frames:['/_blob/3345e78c971d059a9d2c6ab1c037f4b7','/_blob/bdc9a84c522c27d7260c97897fa7980e','/_blob/ad7f47189a96b85585c01c85dcfe52cc']},
+{id:'o32',t:'Котедж, Сокільники',types:'кухня',frames:['/_blob/9b2bdd3a7bf95d071648332cacb51d87','/_blob/14bea1c0f6458a894e5fa572603841c6']},
+{id:'o39',t:'ЖК Avalon, вул. Зелена',types:'кухня',frames:['/_blob/ec27d082c4a88993f069c121f72bd913']},
+{id:'o27',t:'ЖК Сейф Таун',types:'кухня',frames:['/_blob/67f52f04390d3bd3e8db845c3ab24291','/_blob/989b49b226c3f33b6af290f68eb1aa22']},
+{id:'o38',t:'ЖК Avalon Flex',types:'кухня',frames:['/_blob/6a3e9810fd2e1036463aff275f8ab2ff']},
+{id:'o24',t:'Сімейні кімнати',types:'спальня · ванна',frames:['/_blob/4140c5e1920ed2f16d215f90188d4b43','/_blob/287522cf97b95986dc87395cff7ebac0','/_blob/4951ed9494887bf136f8d10242327716']},
+{id:'o14',t:'ЖК Вежа',types:'кухня · шафа',frames:['/_blob/c60e5afe76e68ab008659503b672098e','/_blob/75fa62e9611b1659fd03d3d61b00c4b2','/_blob/ca177a38b7d403f7405141613d4c148d','/_blob/a2f755457236173021e71303ef1d9f20','/_blob/153b1186a40b5f5ca6b87946ce97293f']},
+{id:'o21',t:'ЖК Малоголосківські пагорби',types:'кухня · гардеробна',frames:['/_blob/1566dcfa54d159f94bf3b16707a619f8','/_blob/2038f206dbdcfe4c256c9bd97f9277d2','/_blob/b25dedf8a2f6293b3a4f9347776aa3b5']},
+{id:'o17',t:'ЖК Грінвіль',types:'кухня · шафа',frames:['/_blob/365c4390838a84806e0528a065774917','/_blob/17c491a6e601545a6d2cf63aace241ff']},
+{id:'o37',t:'ЖК Riel City',types:'шафа',frames:['/_blob/b5b204eaf7242189a5ba2499aeded1ba']},
+{id:'o31',t:'Рясне',types:'кухня',frames:['/_blob/1bc5151f936551928c16c5eec9edbb26','/_blob/b664c0fb37c8fe400f2625b561431daf']},
+{id:'o08',t:'ЖК Велика Британія',types:'кухня',frames:['/_blob/a4e3d4dc667933828c8de6444e91232b','/_blob/1a7b75395c7aef5d5ea328615d6b4681','/_blob/f1c43be85698eb551ff4f9498be620f4','/_blob/148a00f2b9faf3f206b2287fe1edd107']},
+{id:'o19',t:'Котедж, Давидів',types:'кухня',frames:['/_blob/fc48bd7131eb556ad0b9b1338baf2ed0','/_blob/b8f03aa6e87f0d599e0bbcb6417441a5','/_blob/2f9de7a3b338921113a1792c24439f47','/_blob/684b5fd043c742426351a7ee4dd3d5f2']},
+{id:'o15',t:'ЖК Місто Трав',types:'кухня з островом',frames:['/_blob/7e56871caca7d8b61c11899b4909dc3c','/_blob/fe2aa3ce982e2152d67ed6b79ca561af','/_blob/5d7eca635056d7f44ffade65a8138b3b','/_blob/b89799f1b04959c657683b1be8ecd2d9']},
+{id:'o33',t:'Шоурум',types:'шафа-вітрина з підсвіткою',frames:['/_blob/941d597f59adfbf076f251715d12ed3d','/_blob/1f1eabd524b014b0b926bfbe62c6e49d']},
+{id:'o34',t:'Дубляни',types:'шафа з дзеркалом',frames:['/_blob/1a9ba88b181ab7cd5db54daebf239adf']},
+{id:'o13',t:'Салон краси',types:'рецепція · стелажі',frames:['/_blob/e8bf550f34d122b5269f8cbafe0210f2','/_blob/168a081e0a389c51042523b7d33c921a','/_blob/8eaa10ba3b1cb9eda5990230e7ada7cf','/_blob/52eddfb2cbdabe43f572c5bbe77a0cff','/_blob/7ba324a90e8dfd7260b2ddad660ceb5c']},
+{id:'o28',t:'вул. Чорновола',types:'кухня · передпокій',frames:['/_blob/6e7882fe0a0f5f72536378fe2c552405','/_blob/a6adb04fee05b49d08d0eb872dcff986','/_blob/ed60f2e80a4c4645b6a160f0e7e48a78','/_blob/f375035a7ad08775ed989fae5c78855a']},
+{id:'o26',t:'ЖК Сейф Таун',types:'кухня',frames:['/_blob/19dc2a2448b621db6d06a221e8e5e3bd','/_blob/0e331d0b369c4e7f4ffc0d81cbde0077','/_blob/4aa873fbdb55bab220db0b3d6da850ac']}
+]; }
+byId(id) { return this.data().find((w) => w.id === id); }
+setHash(id) { try { window.history.replaceState(null, '', id ? '#' + id : window.location.pathname + window.location.search); } catch (e) {} }
+openWork(id) { this.setState({ open: id, idx: 0 }); this.setHash(id); }
+renderVals() {
+  const all = this.data();
+  const list = this.state.all ? all : all.slice(0, 12);
+  const items = list.map((w) => ({ ...w, img: w.frames[0], open: () => this.openWork(w.id) }));
+  const ow = this.state.open ? this.byId(this.state.open) : null;
+  let album = { title: '', place: '', img: '', counter: '', multi: false, thumbs: [] };
+  if (ow) {
+    const n = ow.frames.length, k = Math.min(this.state.idx, n - 1);
+    album = {
+      title: ow.t, place: ow.types, img: ow.frames[k], counter: (k + 1) + ' / ' + n, multi: n > 1,
+      thumbs: ow.frames.map((f, j) => ({ img: f, pick: () => this.setState({ idx: j }),
+        st: 'width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 2px solid ' + (j === k ? '#FFFFFF' : 'transparent') + '; opacity: ' + (j === k ? '1' : '0.6') })),
+      prev: () => this.setState({ idx: (k - 1 + n) % n }), next: () => this.setState({ idx: (k + 1) % n }),
+    };
+  }
+  return {
+    items, album, isOpen: !!ow, more: !this.state.all && all.length > 12, moreLabel: 'Показати всі роботи (' + all.length + ')',
+    showAll: () => this.setState({ all: true }),
+    close: () => { this.setState({ open: null, idx: 0 }); this.setHash(null); },
+  };
+}
+}
+</script>
+</body>
+</html>
