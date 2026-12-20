@@ -179,9 +179,76 @@ def ld_home():
     if CFG.get('phone'): d['telephone'] = CFG['phone']
     return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + '</script>'
 
-def write(path, txt):
+def _save(path, txt):
     f = os.path.join(OUT, path.strip('/'), 'index.html') if path != '/404' else os.path.join(OUT, '404.html')
     os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w', encoding='utf-8').write(txt)
+
+# ---------- languages ----------
+# Ukrainian is the source; every other language is a strings file gen/i18n/<lang>.json (UA text -> translation) + a slug map.
+LANGS = {'en': {'prefix': '/en', 'locale': 'en_GB', 'switch': 'EN', 'slugs': {
+    '/': '/en/', '/roboty/': '/en/works/', '/pro-nas/': '/en/about/', '/zastosunky/': '/en/apps/', '/pryvatnist/': '/en/privacy/',
+    '/kukhni/': '/en/kitchens/', '/shafy/': '/en/wardrobes/', '/mebli-dlia-vannoi/': '/en/bathroom-furniture/', '/spalni/': '/en/bedrooms/',
+    '/harderobni/': '/en/walk-in-closets/', '/peredpokoi/': '/en/hallways/', '/komertsiini-prostory/': '/en/commercial-spaces/',
+    '/stinovi-paneli/': '/en/wall-panels/'}}}
+for L in LANGS: LANGS[L]['dict'] = json.load(open(os.path.join(G, 'i18n', L + '.json'), encoding='utf-8'))['strings']
+MISSING = set()
+UA_BTN = re.compile(r'<button type="button" style="([^"]*)">UA</button>')
+def lang_link(style, href, label, hl):
+    return f'<a href="{href}" hreflang="{hl}" lang="{hl}" class="lang-switch" style="{style}; text-decoration: none; display: flex; align-items: center">{label}</a>'
+
+def translate(txt, path, L):
+    cfg = LANGS[L]; D = cfg['dict']
+    def tr(x):
+        k = re.sub(r'\s+', ' ', html.unescape(x)).strip()
+        if not k or not re.search('[А-Яа-яІіЇїЄєҐґ]', k): return x
+        if k.startswith('Відкрити фото: '): return D['Відкрити фото:'] + ' ' + tr(k[15:])
+        if k not in D: MISSING.add(k); return x
+        lead = x[:len(x) - len(x.lstrip())]; trail = x[len(x.rstrip()):]
+        return lead + html.escape(D[k], quote=False) + trail
+    head, _, rest = txt.partition('<body>')
+    def scripts_out(t):
+        keep = []
+        t = re.sub(r'<script.*?</script>', lambda m: keep.append(m.group(0)) or f'\x00{len(keep)-1}\x00', t, flags=re.S)
+        return t, keep
+    rest, keep = scripts_out(rest)
+    rest = re.sub(r'>([^<]+)<', lambda m: '>' + tr(m.group(1)) + '<', rest)
+    for i, sc in enumerate(keep):
+        m = re.match(r'<script>window\.(FAB_\w+)=(.*);</script>$', sc, flags=re.S)
+        if m:
+            d = json.loads(m.group(2)); items = d if isinstance(d, list) else d.values()
+            for it in items:
+                it['t'] = html.unescape(tr(it['t']))
+                if it.get('types'): it['types'] = html.unescape(tr(it['types']))
+                if 'id' in it and 'img' in it: pass
+            sc = f'<script>window.{m.group(1)}=' + json.dumps(d, ensure_ascii=False) + ';</script>'
+        rest = rest.replace(f'\x00{i}\x00', sc)
+    txt = head + '<body>' + rest
+    txt = re.sub(r'(alt|aria-label|content|title)="([^"]*)"', lambda m: f'{m.group(1)}="' + html.escape(html.unescape(tr(m.group(2))), quote=True) + '"', txt)
+    txt = re.sub(r'<title>(.*?)</title>', lambda m: '<title>' + tr(m.group(1)) + '</title>', txt)
+    ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', txt, flags=re.S)
+    if ld:
+        d = json.loads(ld.group(1)); d['description'] = D.get(d['description'], d['description']); d['areaServed'] = ['Lviv', 'Lviv Oblast']
+        d['address']['addressLocality'] = 'Lviv'; d['url'] = DOMAIN + '/en/'
+        txt = txt.replace(ld.group(0), '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + '</script>')
+    sl = cfg['slugs']
+    def link(m):
+        u = m.group(2); base, hsh = (u.split('#', 1) + [''])[:2]
+        if base in sl: return f'{m.group(1)}="{sl[base]}' + (f'#{hsh}' if hsh else '') + '"'
+        return m.group(0)
+    txt = re.sub(r'(href)="(/[^"]*)"', link, txt)
+    txt = txt.replace('<html lang="uk">', f'<html lang="{L}">').replace('content="uk_UA"', f'content="{cfg["locale"]}"')
+    return txt
+
+def write(path, txt):
+    if path == '/404': _save(path, txt); return
+    en = LANGS['en']['slugs'][path]
+    alt = f'<link rel="alternate" hreflang="uk" href="{DOMAIN}{path}"><link rel="alternate" hreflang="en" href="{DOMAIN}{en}"><link rel="alternate" hreflang="x-default" href="{DOMAIN}{path}">'
+    txt = txt.replace('<link rel="canonical"', alt + '\n<link rel="canonical"')
+    uk = UA_BTN.sub(lambda m: lang_link(m.group(1), en, 'EN', 'en'), txt)
+    _save(path, uk)
+    e = translate(txt, path, 'en')
+    e = UA_BTN.sub(lambda m: lang_link(m.group(1), path, 'UA', 'uk'), e)
+    _save(en, e)
 
 def main():
     for n in os.listdir(OUT):  # keep docs/img (photo source of truth)
@@ -205,7 +272,8 @@ def main():
     a = nf.find('<section style="padding: 88px'); b = nf.find('</section>', a) + 10
     nf = nf[:a] + '<section style="padding: 120px clamp(20px, 4vw, 64px); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px"><h1 style="margin: 0; font-size: clamp(38px, 5vw, 58px); font-weight: 800; color: #2B241D">Сторінку не знайдено</h1><p style="margin: 0; font-size: 18px; color: #4A3E32">Можливо, адреса змінилася. Почніть з головної або перегляньте наші роботи.</p><div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center"><a href="/" class="btn">На головну</a><a href="/roboty/" class="btn btn-o">Наші роботи</a></div></section>' + nf[b:]
     write('/404', shell('/404', 'Сторінку не знайдено — Fabriture', 'Сторінку не знайдено.', contacts_fix(fix_links(nf))).replace('<link rel="canonical" href="https://fabriture.com/404">', '<meta name="robots" content="noindex">'))
-    sm = ''.join(f'<url><loc>{DOMAIN}{p}</loc></url>' for p in built)
+    sm = ''.join(f'<url><loc>{DOMAIN}{p}</loc></url><url><loc>{DOMAIN}{LANGS["en"]["slugs"][p]}</loc></url>' for p in built)
+    if MISSING: print('MISSING translations:', sorted(MISSING))
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     print('built', len(built), 'pages')
 

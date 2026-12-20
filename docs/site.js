@@ -5,7 +5,7 @@
   var hdr = d.querySelector('header');
   if (hdr) {
     var b = d.createElement('button');
-    b.className = 'burger'; b.type = 'button'; b.setAttribute('aria-label', 'Меню'); b.setAttribute('aria-expanded', 'false');
+    b.className = 'burger'; b.type = 'button'; b.setAttribute('aria-label', d.documentElement.lang === 'uk' ? 'Меню' : 'Menu'); b.setAttribute('aria-expanded', 'false');
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
     hdr.appendChild(b);
     b.addEventListener('click', function () { var o = hdr.classList.toggle('open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
