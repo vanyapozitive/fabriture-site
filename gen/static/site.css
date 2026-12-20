@@ -27,7 +27,7 @@ body.noscroll{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 
 /* ---------- tablet / phone ---------- */
-@media (max-width:1000px){
+@media (max-width:1180px){
   header{grid-template-columns:auto 1fr auto!important;gap:12px!important;padding:12px 18px!important}
   header>a:first-child img{height:42px!important}
   .burger{display:inline-flex}
@@ -59,3 +59,7 @@ body.noscroll{overflow:hidden}
 }
 #album{z-index:100!important}
 @media (max-width:640px){#album [data-a="thumbs"]{overflow-x:auto;justify-content:flex-start!important;flex-wrap:nowrap!important;padding-bottom:4px}#album [data-a="thumbs"] button{flex:0 0 auto}}
+/* home circles: always one row of 5 on tablet/desktop */
+@media (min-width:641px){#works > div:last-child{flex-wrap:nowrap!important}#works [data-pick]{flex:1 1 0!important;max-width:none!important}}
+@media (max-width:640px){#works > div:last-child{flex-wrap:wrap!important}}
+@media (max-width:480px){header>div a:not(.lang-switch){display:none!important}}
