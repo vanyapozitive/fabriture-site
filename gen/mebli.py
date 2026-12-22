@@ -11,7 +11,7 @@ def T(ua, en): D[' '.join(ua.split())] = en; return ua
 def usd(n): return f'${n}'
 def uah(n, rate): return f'≈ {round(n * rate / 50) * 50:,} ₴'.replace(',', ' ')
 
-def shot(n, ua, en, cls=''): return f'<div class="mb-phone {cls}"><div class="mb-scr"><img src="/img/mebli/{n}.jpg" alt="{html.escape(T(ua, en))}" width="640" height="1247" loading="lazy"></div></div>'
+def shot(n, ua, en, cls=''): return f'<div class="mb-phone {cls}"><div class="mb-scr"><img src="/img/mebli/{n}.jpg?v=2" alt="{html.escape(T(ua, en))}" width="640" height="1247" loading="lazy"></div></div>'
 
 # the show: one kitchen from the deal to the profit; one thought and one number per slide.
 # ring = where that number stands on the picture (left, top, width, height in percent)
@@ -34,7 +34,7 @@ def show(app):
         box = '<span class="mb-ring" style="left:%s%%;top:%s%%;width:%s%%;height:%s%%" aria-hidden="true"></span>' % ring if ring else ''
         lz = LAZY if i > 2 else ''
         out += (f'<li class="mb-slide"><div class="mb-cap"><p class="mb-num">{i} / {n}</p><h3>{T(*t)}</h3><p class="mb-big">{num}</p><p class="mb-say">{nb(T(*cap))}</p>{step(i)}</div>'
-                f'<div class="mb-phone"><div class="mb-scr"><div class="mb-view"><img src="/img/mebli/k{i}.jpg" alt="{html.escape(T(*t))}" width="640" height="1247"{lz}>{box}</div></div></div></li>')
+                f'<div class="mb-phone"><div class="mb-scr"><div class="mb-view"><img src="/img/mebli/k{i}.jpg?v=2" alt="{html.escape(T(*t))}" width="640" height="1247"{lz}>{box}</div></div></div></li>')
     prev, nxt = T("Попередній екран", "Previous screen"), T("Наступний екран", "Next screen")
     return (f'<section class="mb-sec" id="story"><div class="mb-in"><div class="mb-showhead"><h2>{T("Історія однієї кухні", "The story of one kitchen")}</h2><div class="mb-nav"><button type="button" data-show="-1" aria-label="{prev}">←</button><button type="button" class="mb-next" data-show="1" aria-label="{nxt}">→</button></div></div>'
             f'<ul class="mb-show" tabindex="0" aria-label="{T("Екрани MebliBook", "MebliBook screens")}">{out}</ul></div></section>')
