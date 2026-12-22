@@ -27,7 +27,7 @@
     var cur = null, idx = 0, pushed = false, tpl = q('thumb'), thumbs = q('thumbs'), lastFocus = null;
     function draw() {
       var w = W[cur], n = w.f.length; idx = (idx + n) % n;
-      q('title').textContent = w.t; q('place').textContent = w.types; q('counter').textContent = (idx + 1) + ' / ' + n;
+      q('title').textContent = w.t; q('counter').textContent = (idx + 1) + ' / ' + n;
       var im = q('img'); im.src = w.f[idx]; im.alt = w.t;
       [q('prev'), q('next')].forEach(function (x) { if (x) x.style.visibility = n > 1 ? 'visible' : 'hidden'; });
       thumbs.querySelectorAll('button').forEach(function (x) { x.remove(); });

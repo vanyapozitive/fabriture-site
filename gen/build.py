@@ -25,7 +25,8 @@ def works_data():
     out = []
     for i, t, ty, f in re.findall(r"\{id:'(o\d+)',t:'([^']*)',types:'([^']*)',frames:\[([^\]]*)\]\}", s):
         fr = ['/' + BLOB[b] for b in re.findall(r"/_blob/([0-9a-f]+)", f)]
-        out.append({'id': i, 't': t, 'types': ty, 'frames': fr})
+        # t = Ivan's own object name, used only to pick works for a service page; the site shows c, furniture types only
+        out.append({'id': i, 't': t, 'types': ty, 'c': ty[0].upper() + ty[1:], 'frames': fr})
     return out
 WORKS = works_data()
 def small(u): return u.replace('.jpg', '-s.jpg')
@@ -34,7 +35,7 @@ def fix_links(h):
     for k, v in PAGES.items():
         h = h.replace(f'href="{k}#', f'href="{v}#').replace(f'href="{k}"', f'href="{v}"')
     h = h.replace('href="#how"', 'href="/#how"').replace('href="#top"', 'href="/"')
-    h = re.sub(r'/_blob/4bca0aafd5ceba6ee59246ac0d2f3b01', '/img/logo.png', h)
+    h = re.sub(r'/_blob/4bca0aafd5ceba6ee59246ac0d2f3b01', '/img/logo.svg', h)
     h = re.sub(r'/_blob/([0-9a-f]+)', lambda m: '/' + BLOB.get(m.group(1), m.group(0)), h)
     h = re.sub(r'<a href="#contacts"([^>]*)>Написати в Instagram</a>', r'<a href="https://www.instagram.com/fabriture_lviv/" target="_blank" rel="noopener"\1>Написати в Instagram</a>', h)
     return h
@@ -60,9 +61,9 @@ def contacts_fix(h, active=None):
     return h[:i] + row + h[i:]
 
 def circle(w, big=False):
-    return (f'<a href="/roboty/#{w["id"]}" class="svc-work"><img src="{small(w["frames"][0])}" alt="{html.escape(w["t"])}" loading="lazy" '
+    return (f'<a href="/roboty/#{w["id"]}" class="svc-work"><img src="{small(w["frames"][0])}" alt="{html.escape(w["c"])}" loading="lazy" '
             f'style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%; border: 1px solid #1E1E1E; box-sizing: border-box">'
-            f'<span>{html.escape(w["t"])}</span></a>')
+            f'<span>{html.escape(w["c"])}</span></a>')
 
 # ---------- page builders ----------
 def page_main():
@@ -84,7 +85,7 @@ def page_main():
             x = re.sub(r'<sc-if value="\{\{st\.i%d\}\}">(.*?)</sc-if>' % (k + 1), (lambda m, on=ic[k] == 'true': m.group(1) if on else ''), x, flags=re.S)
         out += x
     h = h[:a] + out + h[b:]
-    pool = [{'id': w['id'], 't': w['t'], 'img': small(w['frames'][0])} for w in WORKS[:12]]
+    pool = [{'id': w['id'], 't': w['c'], 'img': small(w['frames'][0])} for w in WORKS[:12]]
     i = h.find('>MebliBook<'); h = h[:i] + h[i:].replace('href="Apps.dc.html"', 'href="/mebli/"', 1)
     script = '<script>window.FAB_POOL=' + json.dumps(pool, ensure_ascii=False) + ';</script>'
     return h, script
@@ -94,9 +95,11 @@ def page_works():
     a = h.find('<sc-for list="{{items}}"'); b = h.find('</sc-for>', a) + 9
     tpl = h[a:b]; inner = tpl[tpl.find('>') + 1: tpl.rfind('</sc-for>')]
     items = ''
+    TYPES_LINE = '<span style="font-size: 15px; font-weight: 500; color: #6F5A44">{{w.types}}</span>'
+    assert TYPES_LINE in inner
     for k, w in enumerate(WORKS):
         x = (inner.replace('onClick="{{w.open}}"', f'data-open="{w["id"]}"' + (' class="more-item" hidden' if k >= 12 else ''))
-             .replace('{{w.t}}', html.escape(w['t'])).replace('{{w.types}}', html.escape(w['types']))
+             .replace(TYPES_LINE, '').replace('{{w.t}}', html.escape(w['c']))
              .replace('src="{{w.img}}"', f'src="{small(w["frames"][0])}" loading="lazy"'))
         items += x
     h = h[:a] + items + h[b:]
@@ -118,7 +121,7 @@ def page_works():
     dlg = dlg[:t0] + '<template data-a="thumb">' + th.replace('onClick="{{th.pick}}"', '').replace('src="{{th.img}}"', 'src=""').replace('style="{{th.st}}"', 'style="width: 72px; height: 72px; object-fit: cover; border-radius: 8px"') + '</template>' + dlg[t1:]
     dlg = re.sub(r'<div([^>]*)>(\s*)<template', r'<div\1 data-a="thumbs">\2<template', dlg, count=1)
     h = h[:a] + dlg + h[b + 8:]
-    data = {w['id']: {'t': w['t'], 'types': w['types'], 'f': w['frames']} for w in WORKS}
+    data = {w['id']: {'t': w['c'], 'f': w['frames']} for w in WORKS}
     return h, '<script>window.FAB_WORKS=' + json.dumps(data, ensure_ascii=False) + ';</script>'
 
 def page_service(s):
@@ -211,6 +214,8 @@ def translate(txt, path, L):
         k = re.sub(r'\s+', ' ', html.unescape(x)).strip()
         if not k or not re.search('[А-Яа-яІіЇїЄєҐґ]', k): return x
         if k.startswith('Відкрити фото: '): return D['Відкрити фото:'] + ' ' + tr(k[15:])
+        if k not in D and k[0].lower() + k[1:] in D:      # work captions: the dictionary has them in lower case
+            v = D[k[0].lower() + k[1:]]; x = x.replace(k, v[0].upper() + v[1:]); return x
         if k not in D: MISSING.add(k); return x
         lead = x[:len(x) - len(x.lstrip())]; trail = x[len(x.rstrip()):]
         return lead + html.escape(D[k], quote=False) + trail
@@ -275,6 +280,7 @@ def main():
         q = os.path.join(OUT, n); shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
     for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'favicon-48.png', 'favicon-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'CNAME', 'robots.txt'):
         shutil.copy(os.path.join(G, 'static', f), OUT)
+    shutil.copy(os.path.join(G, 'logo.svg'), os.path.join(OUT, 'img'))
     built = []
     for b in ('MebliBook', 'VoltBook'): MB.tag(b, CFG['mebli'])
     LANGS['en']['dict'].update(MB.D)   # the cards on the home page are written before the MebliBook page
