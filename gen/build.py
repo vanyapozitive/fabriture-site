@@ -142,7 +142,7 @@ FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="pr
 def shell(path, title, desc, inner, extra='', ld=''):
     url = DOMAIN + path
     an = CFG.get('cf_analytics_token')
-    analytics = f"<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{\"token\": \"{an}\"}}'></script>" if an else ''
+    analytics = f"<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{\"token\": \"{an}\"}}'></script>" if an else ''
     return f'''<!doctype html>
 <html lang="uk">
 <head>

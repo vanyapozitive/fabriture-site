@@ -3,7 +3,7 @@
  "telegram": null,
  "viber": null,
  "whatsapp": null,
- "cf_analytics_token": null,
+ "cf_analytics_token": "dff0e97941774e57b0000fa7936ffb0f",
  "mebli": {
   "sale": true,
   "app": "https://mebli.fabriture.com/",
