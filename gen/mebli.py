@@ -15,8 +15,8 @@ def shot(n, ua, en, cls=''): return f'<div class="mb-phone {cls}"><div class="mb
 SLIDES = [
  (("Домовилися про кухню", "You agreed on a kitchen"), "120 000 ₴", ("Записуєте назву, клієнта й ціну, про яку домовились.", "Enter the name, the client and the price you agreed on."), (1.8, 68.7, 49.2, 8.4)),
  (("Клієнт дав завдаток", "The client paid a deposit"), "60 000 ₴", ("Одразу видно, що клієнт винен ще 60 000 ₴, а до здачі лишилося 60 днів.", "You can see at once that the client still owes 60 000 ₴ and there are 60 days to go."), (53.3, 69.5, 28.1, 5.5)),
- (("Купили плиту й фурнітуру", "You bought boards and fittings"), "62 000 ₴", ("Кожна витрата записана на цю кухню, а не загубилася серед інших.", "Every expense is recorded against this kitchen, not lost among the others."), (2.8, 40, 56.1, 5.8)),
- (("Заплатили працівнику", "You paid your worker"), "18 000 ₴", ("Видно, кому заплатили і за що. Працюєте самі — просто пропускаєте цей крок.", "You see who was paid and for what. If you work alone, just skip this step."), (2.8, 48.9, 60.3, 10)),
+ (("Купили плиту й фурнітуру", "You bought boards and fittings"), "62 000 ₴", ("Кожна витрата записана на цю кухню, а не загубилася серед інших.", "Every expense is recorded against this kitchen, not lost among the others."), (2.8, 40.2, 53.8, 5.5)),
+ (("Заплатили працівнику", "You paid your worker"), "18 000 ₴", ("Видно, кому заплатили і за що. Працюєте самі — просто пропускаєте цей крок.", "You see who was paid and for what. If you work alone, just skip this step."), (2.8, 49.4, 62.3, 5.5)),
  (("Здали кухню. Скільки заробили?", "The kitchen is done. What did you earn?"), "34 000 ₴", ("Стільки лишилося після всіх витрат. Ще 6 000 ₴ — «Фонд»: гроші, відкладені на авто, оренду й інструмент.", "That is what is left after all expenses. Another 6 000 ₴ is the “Fund”: money set aside for the car, rent and tools."), (5.9, 81.5, 88.2, 4.7)),
  (("І так кожне замовлення", "And so with every job"), "80 000 ₴", ("Стільки разом винні клієнти за три замовлення. Нікого не забудете.", "That is what clients owe you for three jobs together. Nobody gets forgotten."), (46.1, 18, 27, 5.4))]
 NB = '\u00a0'
