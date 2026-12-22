@@ -264,6 +264,7 @@ def write(path, txt):
     uk = UA_BTN.sub(lambda m: lang_link(m.group(1), en, 'EN', 'en'), txt)
     _save(path, uk)
     e = translate(txt, path, 'en')
+    if path == '/mebli/': e = MB.localize(e, 'en')
     e = UA_BTN.sub(lambda m: lang_link(m.group(1), path, 'UA', 'uk'), e)
     _save(en, e)
 

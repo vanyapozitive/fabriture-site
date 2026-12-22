@@ -18,10 +18,18 @@ def shot(n, ua, en, cls=''): return f'<div class="mb-phone {cls}"><div class="mb
 SLIDES = [
  (("Домовилися про кухню", "You agreed on a kitchen"), "120 000 ₴", ("Записуєте назву, клієнта й ціну, про яку домовились.", "Enter the name, the client and the price you agreed on."), (1.8, 68.7, 49.2, 8.4)),
  (("Клієнт дав завдаток", "The client paid a deposit"), "60 000 ₴", ("Одразу видно, що клієнт винен ще 60 000 ₴, а до здачі лишилося 60 днів.", "You can see at once that the client still owes 60 000 ₴ and there are 60 days to go."), (53.3, 69.5, 28.1, 5.5)),
- (("Купили плиту й фурнітуру", "You bought boards and fittings"), "62 000 ₴", ("Кожна витрата записана на цю кухню, а не загубилася серед інших.", "Every expense is recorded against this kitchen, not lost among the others."), (2.8, 40.2, 53.8, 5.5)),
+ (("Купили плиту й фурнітуру", "You bought boards and hardware"), "62 000 ₴", ("Кожна витрата записана на цю кухню, а не загубилася серед інших.", "Every expense is recorded against this kitchen, not lost among the others."), (2.8, 40.2, 53.8, 5.5)),
  (("Заплатили працівнику", "You paid your worker"), "18 000 ₴", ("Видно, кому заплатили і за що. Працюєте самі — просто пропускаєте цей крок.", "You see who was paid and for what. If you work alone, just skip this step."), (2.8, 49.4, 62.3, 5.5)),
  (("Здали кухню. Скільки заробили?", "The kitchen is done. What did you earn?"), "34 000 ₴", ("Стільки лишилося після всіх витрат. Ще 6 000 ₴ — «Фонд»: гроші, відкладені на авто, оренду й інструмент.", "That is what is left after all expenses. Another 6 000 ₴ is the “Fund”: money set aside for the car, rent and tools."), (5.9, 81.5, 88.2, 4.7)),
  (("І так кожне замовлення", "And so with every job"), "80 000 ₴", ("Стільки разом винні клієнти за три замовлення. Нікого не забудете.", "That is what clients owe you for three jobs together. Nobody gets forgotten."), (46.1, 18, 27, 5.4))]
+# the same screens in another language: own pictures and own ring places (gen/shots/mebli-screens-en.mjs)
+RINGS = {'en': [[1.8, 68.7, 49.2, 8.4], [53.3, 66.8, 28.1, 5.5], [2.8, 40.2, 56.7, 5.5], [2.8, 49.3, 52.4, 5.5], [5.9, 81.4, 88.2, 4.7], [46.1, 18, 27, 5.4]]}
+def localize(h, L):
+    n = iter(RINGS[L])
+    h = re.sub(r'(class="mb-ring" style=")[^"]*', lambda x: x.group(1) + 'left:%s%%;top:%s%%;width:%s%%;height:%s%%' % tuple(next(n)), h)
+    h = re.sub(r'/img/mebli/(k\d)\.jpg\?v=\d+', r'/img/mebli/' + L + r'/\1.jpg?v=1', h).replace('?install"', '?install&amp;lang=' + L + '"')
+    # abroad the price in dollars leads, the hryvnia amount means nothing
+    return re.sub(r'<div class="mb-uah">[^<]*</div><div class="mb-usd">([^<]*)</div>', r'<div class="mb-uah">\1</div>', h)
 NB = '\u00a0'
 def nb(t):   # «60 000 ₴» never breaks across lines; the strings table keeps the same text for the translation
     r = re.sub(r'(\d) (?=\d{3})', r'\1' + NB, t).replace(' ₴', NB + '₴'); D[' '.join(r.split())] = re.sub(r'(\d) (?=\d{3})', r'\1' + NB, D[' '.join(t.split())]).replace(' ₴', NB + '₴'); return r
@@ -48,9 +56,9 @@ def mebli(c):
         b2 = go.replace('class="mb-btn"', 'class="mb-btn mb-btn-o"'); go = f'<a href="{app}?install" class="mb-btn">{T("Завантажити MebliBook", "Download MebliBook")}</a>'
     pains = [("Завдаток за одну кухню пішов на плиту для іншої, і де чиї гроші — вже не згадати.", "The deposit for one kitchen paid for boards for another, and nobody remembers whose money is whose."),
              ("Об'єкт здали, а скільки на ньому заробили — так ніхто й не порахував.", "The job is done, and nobody ever worked out what it earned."),
-             ("Чеки в бардачку, терміни в голові, домовленості в месенджері.", "Receipts in the glovebox, deadlines in your head, agreements in a messenger."),
+             ("Чеки в бардачку, терміни в голові, домовленості в месенджері.", "Receipts in the glovebox, deadlines in your head, agreements buried in chats."),
              ("На монтажі з'ясовується, що петлі забули докупити.", "At the installation you find out nobody bought the hinges.")]
-    feats = [(("Докупити", "Shopping list"), ("Що ще купити й доробити по кожному замовленню.", "What is left to buy and finish for each job.")),
+    feats = [(("Докупити", "To buy"), ("Що ще купити й доробити по кожному замовленню.", "What is left to buy and finish for each job.")),
              (("Гаманці", "Wallets"), ("Скільки у вас готівки й на картці, у гривні, доларах і євро.", "How much you have in cash and on the card, in hryvnias, dollars and euros.")),
              (("Працівники", "Workers"), ("Години, аванси й скільки кому винні.", "Hours, advances and what you owe to whom.")),
              (("Календар", "Calendar"), ("Заміри, монтажі й дні зарплати.", "Measurements, installations and paydays.")),
@@ -59,20 +67,20 @@ def mebli(c):
     safe = [(("Працює без інтернету", "Works offline"), ("На об'єкті немає зв'язку — записуйте далі. Копія оновиться, коли він з'явиться.", "No signal on site? Keep writing. The copy updates once you are back online.")),
             (("Записи лишаються у вас", "Your records stay with you"), ("Вони на вашому пристрої та у вашій папці на Google Диску. На наші сервери вони не потрапляють.", "They live on your device and in your own Google Drive folder. They never reach our servers.")),
             (("Без підписки", "No subscription"), ("Ліцензію купуєте один раз.", "You buy the licence once."))]
-    faq = [(("На чому працює?", "What does it run on?"), ("На iPhone, iPad, Android, Windows і Mac. Натискаєте «Завантажити», і застосунок підкаже, як поставити іконку саме на ваш пристрій. Мова застосунку — українська.", "iPhone, iPad, Android, Windows and Mac. Tap “Download” and the app shows how to put its icon on your very device. The app itself is in Ukrainian.")),
+    faq = [(("На чому працює?", "What does it run on?"), ("На iPhone, iPad, Android, Windows і Mac. Натискаєте «Завантажити», і застосунок підкаже, як поставити іконку саме на ваш пристрій. Мова застосунку — українська або англійська.", "iPhone, iPad, Android, Windows and Mac. Tap “Download” and the app shows how to put its icon on your very device. The app is in English and Ukrainian; the main currency is the Ukrainian hryvnia (₴), and wallets can also be in $ and €.")),
            (("Що буде після 30 днів?", "What happens after 30 days?"), ("Якщо не купите, усі записи залишаться: їх можна дивитися й вивантажити. Додавати нові можна буде після покупки.", "If you don’t buy, all your records stay: you can view and export them. Adding new ones needs a licence.")),
            (("Чи бачите ви мої записи?", "Can you see my records?"), ("Ні. MebliBook має доступ лише до файлів, які сам створив на вашому Диску, а ми їх не отримуємо.", "No. MebliBook can only open the files it created on your Drive, and we do not receive them.")),
            (("Купив новий телефон. Що робити?", "I got a new phone. What now?"), ("Відкрийте MebliBook і увійдіть тим самим акаунтом Google. Записи підтягнуться.", "Open MebliBook and sign in with the same Google account. Your records will come back.")),
            (("А якщо в мене немає Google?", "What if I don’t have Google?"), ("Так. Тоді записи є тільки на цьому пристрої, і копію у файл треба зберігати самому: застосунок про це нагадує.", "Yes. Your records then exist on this device only, and you save a backup file yourself; the app reminds you.")),
-           (("Як відкрити застосунок після оплати?", "How do I unlock the app after paying?"), ("Ключ приходить на пошту, яку ви вказали під час оплати. У MebliBook відкрийте «Налаштування», натисніть «Ввести ключ» і вставте його. Не вийшло? Напишіть на info@fabriture.com.", "The key comes to the email address you gave when paying. In MebliBook open “Налаштування” (Settings), tap “Ввести ключ” (Enter key) and paste it. Trouble? Write to info@fabriture.com.")),
+           (("Як відкрити застосунок після оплати?", "How do I unlock the app after paying?"), ("Ключ приходить на пошту, яку ви вказали під час оплати. У MebliBook відкрийте «Налаштування», натисніть «Ввести ключ» і вставте його. Не вийшло? Напишіть на info@fabriture.com.", "The key comes to the email address you gave when paying. In MebliBook open “Settings”, tap “Enter key” and paste it. Trouble? Write to info@fabriture.com.")),
            (("А якщо не підійде?", "What if it doesn’t suit me?"), ("Спершу 30 днів безкоштовно. Якщо вже купили й передумали, протягом 14 днів повернемо гроші.", "You get 30 free days first. If you have already bought it and changed your mind, we refund you within 14 days."))]
     if not sale:
         faq = [x for x in faq if x[0][0] not in ("Що буде після 30 днів?", "Як відкрити застосунок після оплати?", "А якщо не підійде?")]
-        faq = [(t, ("MebliBook працює й без нього: усе зберігається всередині застосунку, на вашому телефоні чи комп'ютері. Щоб мати копію, раз на тиждень натискаєте «Зберегти копію» і надсилаєте файл собі в Telegram чи на пошту. Застосунок нагадає. З цього файлу все відновлюється на новому телефоні.", "MebliBook works without it: everything is stored inside the app, on your phone or computer. To have a copy, tap “Save a copy” once a week and send the file to yourself by Telegram or email; the app reminds you. That file restores everything on a new phone.")) if t[0] == "А якщо в мене немає Google?" else (t, d) for t, d in faq]
+        faq = [(t, ("MebliBook працює й без нього: усе зберігається всередині застосунку, на вашому телефоні чи комп'ютері. Щоб мати копію, раз на тиждень натискаєте «Зберегти копію» і надсилаєте файл собі в Telegram чи на пошту. Застосунок нагадає. З цього файлу все відновлюється на новому телефоні.", "MebliBook works without it: everything is stored inside the app, on your phone or computer. To have a copy, tap “Save a backup” once a week and send the file to yourself by Telegram or email; the app reminds you. That file restores everything on a new phone.")) if t[0] == "А якщо в мене немає Google?" else (t, d) for t, d in faq]
         safe = safe[:2] + [(("Копія завжди під рукою", "A copy at hand"), ("Усі записи можна зберегти одним файлом або вивантажити в Excel.", "Save all your records as one file or export them to Excel."))]
     q = lambda t: T(*t)
     price = lambda name, n, items, note='': f'<div class="mb-card mb-price"><h3>{name}</h3><div class="mb-uah">{uah(n, r)}</div><div class="mb-usd">{usd(n)}</div><ul>{"".join("<li>" + i + "</li>" for i in items)}</ul>{note}</div>'
-    base = [q(("Об'єкти, гроші, терміни", "Jobs, money, deadlines")), q(("Працівники, календар, «Докупити»", "Workers, calendar, shopping list")), q(("Усі ваші пристрої", "All your devices"))]
+    base = [q(("Об'єкти, гроші, терміни", "Jobs, money, deadlines")), q(("Працівники, календар, «Докупити»", "Workers, calendar, “To buy” list")), q(("Усі ваші пристрої", "All your devices"))]
     add = [q(("Ваш прайс", "Your price list")), q(("Прорахунок і акт для клієнта", "Quote and completion certificate for the client")), q(("PDF з вашим логотипом", "PDF with your logo"))]
     return f"""<section class="mb-hero"><div>
 <p class="mb-name">MebliBook</p>
@@ -87,9 +95,9 @@ def mebli(c):
 <p class="mb-note">{T("Працюєте з партнером? MebliBook поділить прибуток порівну.", "Working with a partner? MebliBook splits the profit equally.")}<br>{T("Скоро додамо прорахунки й PDF для клієнта.", "Quotes and PDFs for the client are coming soon.")}</p></div></section>
 <section class="mb-sec"><div class="mb-in"><h2>{T("Чому можна довірити свої цифри", "Why you can trust it with your numbers")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in safe)}</div></div></section>
 {"" if not sale else f'''<section class="mb-band" id="price"><div class="mb-in"><h2>{T("Ціна", "Price")}</h2>
-<p class="mb-lead">{T("Платите один раз. Це ціна для перших 20 майстрів, далі буде дорожче.", "You pay once. This is the price for the first 20 makers; after that it goes up.")}</p>
+<p class="mb-lead">{T("Платите один раз. Це ціна для перших 20 майстрів, далі буде дорожче.", "You pay once. This is the price for the first 20 customers; after that it goes up.")}</p>
 <div class="mb-prices mb-two">{price("MebliBook", P["base"], base, f'<div class="mb-row">{b2.replace(" mb-btn-o", "")}</div>')}{price(T("MebliBook з прорахунками й PDF", "MebliBook with quotes and PDF"), P["bundle"], [T("Усе, що в MebliBook", "Everything in MebliBook")] + add, f'<p class="mb-soon">{T("Скоро", "Soon")}</p>')}</div>
-<p class="mb-small">{T("Платите карткою або через PayPal, у доларах за курсом вашого банку; сума в гривні приблизна. Оплату приймає сервіс Freemius, його сторінка англійською.", "Pay by card or PayPal, in US dollars at your bank’s rate; the hryvnia amount is approximate. The payment is handled by Freemius.")} <a href="/povernennia/">{T("Повернення коштів", "Refunds")}</a></p>
+<p class="mb-small">{T("Платите карткою або через PayPal, у доларах за курсом вашого банку; сума в гривні приблизна. Оплату приймає сервіс Freemius, його сторінка англійською.", "Pay by card or PayPal, in US dollars. The payment is handled by Freemius.")} <a href="/povernennia/">{T("Повернення коштів", "Refunds")}</a></p>
 <div class="mb-row">{go}</div></div></section>'''}
 <section class="mb-sec"><div class="mb-in mb-faq"><h2>{T("Питання", "Questions")}</h2>{"".join(f"<details><summary>{q(t)}</summary><p>{q(d)}</p></details>" for t, d in faq)}</div></section>
 <section class="mb-end"><h2>{T("Занесіть один об'єкт і подивіться самі", "Enter one job and see for yourself")}</h2>{go}</section>
