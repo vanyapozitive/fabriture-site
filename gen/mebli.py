@@ -23,11 +23,13 @@ SLIDES = [
  (("Здали кухню. Скільки заробили?", "The kitchen is done. What did you earn?"), "34 000 ₴", ("Стільки лишилося після всіх витрат. Ще 6 000 ₴ — «Фонд»: гроші, відкладені на авто, оренду й інструмент.", "That is what is left after all expenses. Another 6 000 ₴ is the “Fund”: money set aside for the car, rent and tools."), (5.9, 81.5, 88.2, 4.7)),
  (("І так кожне замовлення", "And so with every job"), "80 000 ₴", ("Стільки разом винні клієнти за три замовлення. Нікого не забудете.", "That is what clients owe you for three jobs together. Nobody gets forgotten."), (46.1, 18, 27, 5.4))]
 # the same screens in another language: own pictures and own ring places (gen/shots/mebli-screens-en.mjs)
-RINGS = {'en': [[1.8, 68.7, 49.2, 8.4], [53.3, 66.8, 28.1, 5.5], [2.8, 40.2, 56.7, 5.5], [2.8, 49.3, 52.4, 5.5], [5.9, 81.4, 88.2, 4.7], [46.1, 18, 27, 5.4]]}
+RINGS = {'en': [[1.8, 68.7, 96.4, 8.4], [53.3, 66.8, 24.1, 5.5], [2.8, 40.2, 52.6, 5.5], [2.8, 49.3, 48.1, 5.5], [5.9, 81.4, 88.2, 4.7], [46.1, 18, 23.1, 5.4]]}
 def localize(h, L):
     n = iter(RINGS[L])
     h = re.sub(r'(class="mb-ring" style=")[^"]*', lambda x: x.group(1) + 'left:%s%%;top:%s%%;width:%s%%;height:%s%%' % tuple(next(n)), h)
-    h = re.sub(r'/img/mebli/(k\d)\.jpg\?v=\d+', r'/img/mebli/' + L + r'/\1.jpg?v=1', h).replace('?install"', '?install&amp;lang=' + L + '"')
+    h = re.sub(r'/img/mebli/(k\d)\.jpg\?v=\d+', r'/img/mebli/' + L + r'/\1.jpg?v=2', h).replace('?install"', '?install&amp;lang=' + L + '"')
+    # the story abroad is told in dollars: one tenth of the hryvnia sums, the same as on the pictures
+    h = re.sub(r'(\d{1,3}(?:[ \u00a0]\d{3})+)[ \u00a0]₴(?!</div>)', lambda x: '$' + format(int(re.sub(r'\D', '', x.group(1))) // 10, ','), h)
     # abroad the price in dollars leads, the hryvnia amount means nothing
     return re.sub(r'<div class="mb-uah">[^<]*</div><div class="mb-usd">([^<]*)</div>', r'<div class="mb-uah">\1</div>', h)
 NB = '\u00a0'
@@ -59,7 +61,7 @@ def mebli(c):
              ("Чеки в бардачку, терміни в голові, домовленості в месенджері.", "Receipts in the glovebox, deadlines in your head, agreements buried in chats."),
              ("На монтажі з'ясовується, що петлі забули докупити.", "At the installation you find out nobody bought the hinges.")]
     feats = [(("Докупити", "To buy"), ("Що ще купити й доробити по кожному замовленню.", "What is left to buy and finish for each job.")),
-             (("Гаманці", "Wallets"), ("Скільки у вас готівки й на картці, у гривні, доларах і євро.", "How much you have in cash and on the card, in hryvnias, dollars and euros.")),
+             (("Гаманці", "Wallets"), ("Скільки у вас готівки й на картці, у гривні, доларах і євро.", "How much you have in cash and on the card. Keep your book in dollars, euros, pounds or hryvnias.")),
              (("Працівники", "Workers"), ("Години, аванси й скільки кому винні.", "Hours, advances and what you owe to whom.")),
              (("Календар", "Calendar"), ("Заміри, монтажі й дні зарплати.", "Measurements, installations and paydays.")),
              (("Чеки", "Receipts"), ("Фото чека зберігається біля витрати на вашому Google Диску.", "The receipt photo is kept with the expense, on your Google Drive.")),
@@ -67,7 +69,7 @@ def mebli(c):
     safe = [(("Працює без інтернету", "Works offline"), ("На об'єкті немає зв'язку — записуйте далі. Копія оновиться, коли він з'явиться.", "No signal on site? Keep writing. The copy updates once you are back online.")),
             (("Записи лишаються у вас", "Your records stay with you"), ("Вони на вашому пристрої та у вашій папці на Google Диску. На наші сервери вони не потрапляють.", "They live on your device and in your own Google Drive folder. They never reach our servers.")),
             (("Без підписки", "No subscription"), ("Ліцензію купуєте один раз.", "You buy the licence once."))]
-    faq = [(("На чому працює?", "What does it run on?"), ("На iPhone, iPad, Android, Windows і Mac. Натискаєте «Завантажити», і застосунок підкаже, як поставити іконку саме на ваш пристрій. Мова застосунку — українська або англійська.", "iPhone, iPad, Android, Windows and Mac. Tap “Download” and the app shows how to put its icon on your very device. The app is in English and Ukrainian; the main currency is the Ukrainian hryvnia (₴), and wallets can also be in $ and €.")),
+    faq = [(("На чому працює?", "What does it run on?"), ("На iPhone, iPad, Android, Windows і Mac. Натискаєте «Завантажити», і застосунок підкаже, як поставити іконку саме на ваш пристрій. Мова застосунку — українська або англійська.", "iPhone, iPad, Android, Windows and Mac. Tap “Download” and the app shows how to put its icon on your very device. The app is in English and Ukrainian; you choose the main currency at the start: dollars, euros, pounds or hryvnias.")),
            (("Що буде після 30 днів?", "What happens after 30 days?"), ("Якщо не купите, усі записи залишаться: їх можна дивитися й вивантажити. Додавати нові можна буде після покупки.", "If you don’t buy, all your records stay: you can view and export them. Adding new ones needs a licence.")),
            (("Чи бачите ви мої записи?", "Can you see my records?"), ("Ні. MebliBook має доступ лише до файлів, які сам створив на вашому Диску, а ми їх не отримуємо.", "No. MebliBook can only open the files it created on your Drive, and we do not receive them.")),
            (("Купив новий телефон. Що робити?", "I got a new phone. What now?"), ("Відкрийте MebliBook і увійдіть тим самим акаунтом Google. Записи підтягнуться.", "Open MebliBook and sign in with the same Google account. Your records will come back.")),

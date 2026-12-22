@@ -1,4 +1,4 @@
-// The same screens in English (app opened with ?lang=en) → docs/img/mebli/en/. Serve the app on :8765 first.
+// The same screens in English, a dollar book, one tenth of the hryvnia sums (app opened with ?lang=en) → docs/img/mebli/en/. Serve the app on :8765 first.
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 import fs from 'node:fs';
 const F='/home/claude/cap/node_modules/@fontsource-variable/manrope/files/';
@@ -31,16 +31,16 @@ await run(`await c('saveStartDate',iso(40))`);
 // 1 the deal
 const nocalc=()=>pg.evaluate(()=>[...document.querySelectorAll('#panel *')].filter(e=>/calculator/.test(e.textContent)&&!e.querySelector('input,select')).forEach(e=>e.style.display='none'));
 const card=async()=>{await tab('objs');const od=await pg.$('#oDone');if(od){await od.click();await w(300)}await pg.locator('#view .ocard,#view .item',{hasText:'Garden St'}).first().click();await w(500)};
-await form('obj');await pg.fill('#o_name','Kitchen, Garden St');await pg.fill('#o_client','Emma');await pg.locator('#panel [data-seg="status"] button',{hasText:'Agreed'}).click();await pg.fill('#o_price','120 000');await pg.evaluate(()=>document.activeElement.blur());await nocalc();
+await form('obj');await pg.fill('#o_name','Kitchen, Garden St');await pg.fill('#o_client','Emma');await pg.locator('#panel [data-seg="status"] button',{hasText:'Agreed'}).click();await pg.fill('#o_price','12,000');await pg.evaluate(()=>document.activeElement.blur());await nocalc();
 await shot('k1',null,'#o_price');
-await run(`await c('saveObj',{name:K,client:'Emma',status:'Погоджено',price:120000,cur:'₴',d:iso(0)});await c('add','pay',{obj:K,what:'Завдаток',sum:60000,cur:'₴',d:iso(0),wal:'Карта'})`);
-await card();await shot('k2','t:|#panel .card|left','t:|#panel b|60 000 ₴');
-await run(`await c('add','exp',{what:'MFC, cutting, edging',sum:48000,d:iso(0),wal:'Карта',type:'Плита + обробка',for_:K});await c('add','exp',{what:'Hinges, runners, handles',sum:14000,d:iso(0),wal:'Готівка ₴',type:'Фурнітура',for_:K})`);
-await card();await shot('k3','t:|#panel h2|Payments','t:|#panel h2|Expenses · 62 000');
-await run(`await c('saveTeam',{obj:K,who:'Jack',role:'помічник',mode:'фікс',rate:18000});await c('add','sal',{who:'Jack',sum:18000,d:iso(0),wal:'Готівка ₴',for_:"Об'єкт",obj:K})`);
-await card();await shot('k4','t:|#panel h2|Expenses · 62','t:|#panel h2|Workers ·');
-await run(`await c('add','pay',{obj:K,what:'Доплата',sum:60000,cur:'₴',d:iso(0),wal:'Готівка ₴'});const o=window.SERVER.getData().objs.find(x=>x.name===K);await c('saveObj',{...o,status:'Здано',done:iso(0)})`);
+await run(`await c('saveObj',{name:K,client:'Emma',status:'Погоджено',price:12000,cur:'₴',d:iso(0)});await c('add','pay',{obj:K,what:'Завдаток',sum:6000,cur:'₴',d:iso(0),wal:'Карта'})`);
+await card();await shot('k2','t:|#panel .card|left','t:|#panel b|$6,000');
+await run(`await c('add','exp',{what:'MFC, cutting, edging',sum:4800,d:iso(0),wal:'Карта',type:'Плита + обробка',for_:K});await c('add','exp',{what:'Hinges, runners, handles',sum:1400,d:iso(0),wal:'Готівка $',type:'Фурнітура',for_:K})`);
+await card();await shot('k3','t:|#panel h2|Payments','t:|#panel h2|Expenses · $6,200');
+await run(`await c('saveTeam',{obj:K,who:'Jack',role:'помічник',mode:'фікс',rate:1800});await c('add','sal',{who:'Jack',sum:1800,d:iso(0),wal:'Готівка $',for_:"Об'єкт",obj:K})`);
+await card();await shot('k4','t:|#panel h2|Expenses · $6','t:|#panel h2|Workers ·');
+await run(`await c('add','pay',{obj:K,what:'Доплата',sum:6000,cur:'₴',d:iso(0),wal:'Готівка $'});const o=window.SERVER.getData().objs.find(x=>x.name===K);await c('saveObj',{...o,status:'Здано',done:iso(0)})`);
 await card();await shot('k5','t:|#panel *|Where the','t:|#panel .kv|Earnings');
-await run(`for(const [n,cl,p,a,s] of [['Sliding wardrobe','George',54000,30000,'Виробництво'],['Walk-in wardrobe','Kate',97000,50000,'Погоджено'],['Vanity unit','Peter',18000,9000,'Монтаж']]){await c('saveObj',{name:n,client:cl,status:s,price:p,cur:'₴',d:iso(0)});await c('add','pay',{obj:n,what:'Завдаток',sum:a,cur:'₴',d:iso(0),wal:'Карта'})}await c('saveTodo',{kind:'купити',what:'Hinges 110°',qty:'12 pcs',obj:'Sliding wardrobe'})`);
-await tab('home');await shot('k6',null,'t:|#view b|80 000 ₴');await tab('objs');await shot('k0',null,null);
+await run(`for(const [n,cl,p,a,s] of [['Sliding wardrobe','George',5400,3000,'Виробництво'],['Walk-in wardrobe','Kate',9700,5000,'Погоджено'],['Vanity unit','Peter',1800,900,'Монтаж']]){await c('saveObj',{name:n,client:cl,status:s,price:p,cur:'₴',d:iso(0)});await c('add','pay',{obj:n,what:'Завдаток',sum:a,cur:'₴',d:iso(0),wal:'Карта'})}await c('saveTodo',{kind:'купити',what:'Hinges 110°',qty:'12 pcs',obj:'Sliding wardrobe'})`);
+await tab('home');await shot('k6',null,'t:|#view b|$8,000');await tab('objs');await shot('k0',null,null);
 fs.writeFileSync('/home/claude/cap/pos-en.json',JSON.stringify(pos));console.log(JSON.stringify(pos));await b.close();
