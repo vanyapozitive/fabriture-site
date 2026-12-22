@@ -25,7 +25,7 @@ const iso=`const iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),c
 const run=async f=>{await close();await w(200);await pg.evaluate(`(async()=>{${iso};${f};window.BOOK_REFRESH(await c('getData'))})()`);await w(300)};
 const tab=async t=>{await close();await w(150);await pg.evaluate(t=>{const n=document.createElement('button');n.dataset.tab=t;document.querySelector('nav').appendChild(n);n.click();n.remove();scrollTo(0,0)},t);await w(300)};
 const form=async k=>{await close();await w(150);await pg.evaluate(()=>document.querySelector('nav .plus').click());await w(200);await pg.click(`#panel [data-f="${k}"]`);await w(250)};
-await pg.fill('#s_name','Меблі Дубок');await pg.fill('#s_me','Андрій');await pg.fill('#s_ppl','Василь');await pg.click('#mkShop');await w(700);
+await pg.fill('#s_name','Ваша майстерня');await pg.fill('#s_me','Андрій');await pg.fill('#s_ppl','Василь');await pg.click('#mkShop');await w(700);
 await run(`await c('saveStartDate',iso(40))`);
 // 1 the deal
 const nocalc=()=>pg.evaluate(()=>[...document.querySelectorAll('#panel *')].filter(e=>/калькулятор/.test(e.textContent)&&!e.querySelector('input,select')).forEach(e=>e.style.display='none'));
