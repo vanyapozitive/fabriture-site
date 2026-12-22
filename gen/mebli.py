@@ -30,7 +30,7 @@ def show():
         out += (f'<li class="mb-slide"><div class="mb-cap"><p class="mb-num">{i} / {n}</p><h3>{T(*t)}</h3><p class="mb-big">{num}</p><p class="mb-say">{nb(T(*cap))}</p></div>'
                 f'<div class="mb-phone"><div class="mb-scr"><div class="mb-view"><img src="/img/mebli/k{i}.jpg" alt="{html.escape(T(*t))}" width="640" height="1247"{lz}>{box}</div></div></div></li>')
     prev, nxt = T("Попередній екран", "Previous screen"), T("Наступний екран", "Next screen")
-    return (f'<section class="mb-sec" id="how"><div class="mb-in"><div class="mb-showhead"><h2>{T("Історія однієї кухні", "The story of one kitchen")}</h2><div class="mb-nav"><button type="button" data-show="-1" aria-label="{prev}">←</button><button type="button" data-show="1" aria-label="{nxt}">→</button></div></div>'
+    return (f'<section class="mb-sec" id="story"><div class="mb-in"><div class="mb-showhead"><h2>{T("Історія однієї кухні", "The story of one kitchen")}</h2><div class="mb-nav"><button type="button" data-show="-1" aria-label="{prev}">←</button><button type="button" data-show="1" aria-label="{nxt}">→</button></div></div>'
             f'<ul class="mb-show" tabindex="0" aria-label="{T("Екрани MebliBook", "MebliBook screens")}">{out}</ul></div></section>')
 
 def mebli(c):
@@ -38,7 +38,7 @@ def mebli(c):
     go = f'<a href="{app}" class="mb-btn">{T("Спробувати 30 днів", "Try it for 30 days")}</a>'
     b2 = f'<a href="{buy}" class="mb-btn mb-btn-o">{T("Купити", "Buy")}</a>' if buy else f'<a href="#price" class="mb-btn mb-btn-o">{T("Скільки коштує", "See the price")}</a>'
     if not sale:   # before the sale: what it is and how it works; no price, no trial button
-        go = f'<a href="#how" class="mb-btn">{T("Подивитися, як працює", "See how it works")}</a>'
+        go = f'<a href="#story" class="mb-btn">{T("Подивитися, як працює", "See how it works")}</a>'
         b2 = f'<a href="https://www.instagram.com/fabriture_lviv/" class="mb-btn mb-btn-o" target="_blank" rel="noopener">{T("Написати в Instagram", "Message us on Instagram")}</a>'
     pains = [("Завдаток за одну кухню пішов на плиту для іншої, і де чиї гроші — вже не згадати.", "The deposit for one kitchen paid for boards for another, and nobody remembers whose money is whose."),
              ("Об'єкт здали, а скільки на ньому заробили — так ніхто й не порахував.", "The job is done, and nobody ever worked out what it earned."),
