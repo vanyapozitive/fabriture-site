@@ -85,6 +85,7 @@ def page_main():
         out += x
     h = h[:a] + out + h[b:]
     pool = [{'id': w['id'], 't': w['t'], 'img': small(w['frames'][0])} for w in WORKS[:12]]
+    i = h.find('>MebliBook<'); h = h[:i] + h[i:].replace('href="Apps.dc.html"', 'href="/mebli/"', 1)
     script = '<script>window.FAB_POOL=' + json.dumps(pool, ensure_ascii=False) + ';</script>'
     return h, script
 
@@ -243,6 +244,8 @@ def translate(txt, path, L):
         if base in sl: return f'{m.group(1)}="{sl[base]}' + (f'#{hsh}' if hsh else '') + '"'
         return m.group(0)
     txt = re.sub(r'(href)="(/[^"]*)"', link, txt)
+    # an English page is its own page for Google (it used to point at the Ukrainian one)
+    txt = txt.replace(f'<link rel="canonical" href="{DOMAIN}{path}">', f'<link rel="canonical" href="{DOMAIN}{sl[path]}">').replace(f'property="og:url" content="{DOMAIN}{path}"', f'property="og:url" content="{DOMAIN}{sl[path]}"')
     txt = txt.replace('<html lang="uk">', f'<html lang="{L}">').replace('content="uk_UA"', f'content="{cfg["locale"]}"')
     return txt
 
@@ -275,7 +278,7 @@ def main():
         if name == 'Apps.dc.html':
             i = h.find('>Скоро</span>'); a = h.rfind('<span', 0, i); h = h[:a] + '<a href="/mebli/" class="btn" style="align-self: flex-start; margin-top: auto">Детальніше →</a>' + h[i + 13:]
         pages.append((path, h))
-    pages += [('/mebli/', part(MB.mebli(CFG['mebli']))), ('/povernennia/', part(MB.refunds()))]
+    pages += [('/mebli/', part(MB.mebli(CFG['mebli'])))] + ([('/povernennia/', part(MB.refunds()))] if CFG['mebli'].get('sale') else [])
     LANGS['en']['dict'].update(MB.D)
     for path, h in pages: write(path, shell(path, *SEO[path], contacts_fix(fix_links(h)))); built.append(path)
     for s in SERVICES:

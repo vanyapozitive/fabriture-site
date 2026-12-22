@@ -5,6 +5,7 @@
  "whatsapp": null,
  "cf_analytics_token": null,
  "mebli": {
+  "sale": false,
   "app": "https://mebli.fabriture.com/",
   "buy": null,
   "rate": 45.5,
