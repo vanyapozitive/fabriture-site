@@ -152,7 +152,7 @@ def shell(path, title, desc, inner, extra='', ld=''):
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{DOMAIN}/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#F6EFE6">
 {FONT}
 <link rel="stylesheet" href="/site.css">
@@ -174,13 +174,14 @@ SEO = {'/': ('Меблі на замовлення у Львові — Fabriture
        '/pryvatnist/': ('Політика конфіденційності — Fabriture', 'Які дані ми отримуємо і як їх використовуємо.')}
 
 def ld_home():
-    d = {'@context': 'https://schema.org', '@type': 'FurnitureStore', 'name': 'Fabriture', 'url': DOMAIN + '/',
-         'logo': DOMAIN + '/img/logo.png', 'image': DOMAIN + '/og-image.jpg', 'email': 'info@fabriture.com',
-         'description': SEO['/'][1], 'areaServed': ['Львів', 'Львівська область'],
-         'address': {'@type': 'PostalAddress', 'addressLocality': 'Львів', 'addressCountry': 'UA'},
-         'sameAs': ['https://www.instagram.com/fabriture_lviv/'], 'foundingDate': '2024-09-09'}
-    if CFG.get('phone'): d['telephone'] = CFG['phone']
-    return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + '</script>'
+    """What Google (and its AI overview) should know about the firm: one entity, its name, services and pages."""
+    org = {'@type': ['FurnitureStore', 'LocalBusiness'], '@id': DOMAIN + '/#fabriture', 'name': 'Fabriture', 'alternateName': ['Фабрітуре', 'Фабритуре', 'Fabriture меблі на замовлення'], 'url': DOMAIN + '/',
+           'logo': DOMAIN + '/icon-512.png', 'image': DOMAIN + '/og-image.jpg', 'email': 'info@fabriture.com', 'description': SEO['/'][1], 'areaServed': ['Львів', 'Львівська область'],
+           'address': {'@type': 'PostalAddress', 'addressLocality': 'Львів', 'addressRegion': 'Львівська область', 'addressCountry': 'UA'}, 'sameAs': ['https://www.instagram.com/fabriture_lviv/'],
+           'makesOffer': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': s['h1'], 'url': f"{DOMAIN}/{s['slug']}/"}} for s in SERVICES]}
+    if CFG.get('phone'): org['telephone'] = CFG['phone']
+    site = {'@type': 'WebSite', '@id': DOMAIN + '/#site', 'name': 'Fabriture', 'alternateName': 'fabriture.com', 'url': DOMAIN + '/', 'inLanguage': ['uk', 'en'], 'publisher': {'@id': DOMAIN + '/#fabriture'}}
+    return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': [site, org]}, ensure_ascii=False) + '</script>'
 
 def _save(path, txt):
     f = os.path.join(OUT, path.strip('/'), 'index.html') if path != '/404' else os.path.join(OUT, '404.html')
@@ -235,8 +236,9 @@ def translate(txt, path, L):
     txt = re.sub(r'<title>(.*?)</title>', lambda m: '<title>' + tr(m.group(1)) + '</title>', txt)
     ld = re.search(r'<script type="application/ld\+json">(.*?)</script>', txt, flags=re.S)
     if ld:
-        d = json.loads(ld.group(1)); d['description'] = D.get(d['description'], d['description']); d['areaServed'] = ['Lviv', 'Lviv Oblast']
-        d['address']['addressLocality'] = 'Lviv'; d['url'] = DOMAIN + '/en/'
+        g = json.loads(ld.group(1)); d = g['@graph'][1]; d['description'] = D.get(d['description'], d['description']); d['areaServed'] = ['Lviv', 'Lviv Oblast']
+        d['address'].update(addressLocality='Lviv', addressRegion='Lviv Oblast'); d = g; sl0 = cfg['slugs']
+        for o in g['@graph'][1]['makesOffer']: x = o['itemOffered']; x['name'] = D.get(x['name'], x['name']); x['url'] = DOMAIN + sl0[x['url'][len(DOMAIN):]]
         txt = txt.replace(ld.group(0), '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + '</script>')
     sl = cfg['slugs']
     def link(m):
@@ -264,7 +266,7 @@ def main():
     for n in os.listdir(OUT):  # keep docs/img (photo source of truth)
         if n == 'img': continue
         q = os.path.join(OUT, n); shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
-    for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'CNAME', 'robots.txt'):
+    for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'favicon-48.png', 'favicon-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'CNAME', 'robots.txt'):
         shutil.copy(os.path.join(G, 'static', f), OUT)
     built = []
     for name, fn in (('Main.dc.html', page_main), ('Works.dc.html', page_works)):

@@ -8,17 +8,17 @@ def T(ua, en): D[' '.join(ua.split())] = en; return ua
 def usd(n): return f'${n}'
 def uah(n, rate): return f'≈ {round(n * rate / 50) * 50:,} ₴'.replace(',', ' ')
 
-def shot(n, ua, en, cls=''): return f'<img src="/img/mebli/{n}.jpg" alt="{html.escape(T(ua, en))}" width="640" height="1385" loading="lazy" class="mb-shot {cls}">'
+def shot(n, ua, en, cls=''): return f'<div class="mb-phone {cls}"><div class="mb-scr"><img src="/img/mebli/{n}.jpg" alt="{html.escape(T(ua, en))}" width="640" height="1247" loading="lazy"></div></div>'
 
 # the show: one kitchen from the deal to the profit; one thought and one number per slide.
 # ring = where that number stands on the picture (left, top, width, height in percent)
 SLIDES = [
- (("Домовилися про кухню", "You agreed on a kitchen"), "120 000 ₴", ("Записуєте назву, клієнта й ціну, про яку домовились.", "Enter the name, the client and the price you agreed on."), (1.8, 88, 49.2, 11.9)),
- (("Клієнт дав завдаток", "The client paid a deposit"), "60 000 ₴", ("Одразу видно, що клієнт винен ще 60 000 ₴, а до здачі лишилося 60 днів.", "You can see at once that the client still owes 60 000 ₴ and there are 60 days to go."), (53.3, 73.2, 28.1, 7.8)),
- (("Купили плиту й фурнітуру", "You bought boards and fittings"), "62 000 ₴", ("Кожна витрата записана на цю кухню, а не загубилася серед інших.", "Every expense is recorded against this kitchen, not lost among the others."), (2.8, 32.3, 56.1, 8.1)),
- (("Заплатили помічнику", "You paid your helper"), "18 000 ₴", ("Видно, кому заплатили і за що. Працюєте самі — цього рядка просто не буде.", "You see who was paid and for what. If you work alone, this line simply isn’t there."), (2.8, 45.3, 48, 8.1)),
- (("Здали кухню. Скільки заробили?", "The kitchen is done. What did you earn?"), "34 000 ₴", ("Стільки лишилося вам. Ще 6 000 ₴ відкладено на інструмент, авто й оренду.", "That is what is left for you. Another 6 000 ₴ is set aside for tools, the car and rent."), (5.9, 90.3, 88.2, 6.6)),
- (("І так кожне замовлення", "And so with every job"), "80 000 ₴", ("Стільки разом винні клієнти за три замовлення. Нікого не забудете.", "That is what clients owe you for three jobs together. Nobody gets forgotten."), None)]
+ (("Домовилися про кухню", "You agreed on a kitchen"), "120 000 ₴", ("Записуєте назву, клієнта й ціну, про яку домовились.", "Enter the name, the client and the price you agreed on."), (1.8, 68.7, 49.2, 8.4)),
+ (("Клієнт дав завдаток", "The client paid a deposit"), "60 000 ₴", ("Одразу видно, що клієнт винен ще 60 000 ₴, а до здачі лишилося 60 днів.", "You can see at once that the client still owes 60 000 ₴ and there are 60 days to go."), (53.3, 69.5, 28.1, 5.5)),
+ (("Купили плиту й фурнітуру", "You bought boards and fittings"), "62 000 ₴", ("Кожна витрата записана на цю кухню, а не загубилася серед інших.", "Every expense is recorded against this kitchen, not lost among the others."), (2.8, 40, 56.1, 5.8)),
+ (("Заплатили працівнику", "You paid your worker"), "18 000 ₴", ("Видно, кому заплатили і за що. Працюєте самі — просто пропускаєте цей крок.", "You see who was paid and for what. If you work alone, just skip this step."), (2.8, 48.9, 60.3, 10)),
+ (("Здали кухню. Скільки заробили?", "The kitchen is done. What did you earn?"), "34 000 ₴", ("Стільки лишилося після всіх витрат. Ще 6 000 ₴ — «Фонд»: гроші, відкладені на авто, оренду й інструмент.", "That is what is left after all expenses. Another 6 000 ₴ is the “Fund”: money set aside for the car, rent and tools."), (5.9, 81.5, 88.2, 4.7)),
+ (("І так кожне замовлення", "And so with every job"), "80 000 ₴", ("Стільки разом винні клієнти за три замовлення. Нікого не забудете.", "That is what clients owe you for three jobs together. Nobody gets forgotten."), (46.1, 18, 27, 5.4))]
 NB = '\u00a0'
 def nb(t):   # «60 000 ₴» never breaks across lines; the strings table keeps the same text for the translation
     r = re.sub(r'(\d) (?=\d{3})', r'\1' + NB, t).replace(' ₴', NB + '₴'); D[' '.join(r.split())] = re.sub(r'(\d) (?=\d{3})', r'\1' + NB, D[' '.join(t.split())]).replace(' ₴', NB + '₴'); return r
@@ -28,7 +28,7 @@ def show():
         box = '<span class="mb-ring" style="left:%s%%;top:%s%%;width:%s%%;height:%s%%" aria-hidden="true"></span>' % ring if ring else ''
         lz = LAZY if i > 2 else ''
         out += (f'<li class="mb-slide"><div class="mb-cap"><p class="mb-num">{i} / {n}</p><h3>{T(*t)}</h3><p class="mb-big">{num}</p><p class="mb-say">{nb(T(*cap))}</p></div>'
-                f'<div class="mb-pic"><img src="/img/mebli/k{i}.jpg" alt="{html.escape(T(*t))}" width="640" height="886"{lz}>{box}</div></li>')
+                f'<div class="mb-phone"><div class="mb-scr"><div class="mb-view"><img src="/img/mebli/k{i}.jpg" alt="{html.escape(T(*t))}" width="640" height="1247"{lz}>{box}</div></div></div></li>')
     prev, nxt = T("Попередній екран", "Previous screen"), T("Наступний екран", "Next screen")
     return (f'<section class="mb-sec" id="how"><div class="mb-in"><div class="mb-showhead"><h2>{T("Історія однієї кухні", "The story of one kitchen")}</h2><div class="mb-nav"><button type="button" data-show="-1" aria-label="{prev}">←</button><button type="button" data-show="1" aria-label="{nxt}">→</button></div></div>'
             f'<ul class="mb-show" tabindex="0" aria-label="{T("Екрани MebliBook", "MebliBook screens")}">{out}</ul></div></section>')
@@ -46,7 +46,7 @@ def mebli(c):
              ("На монтажі з'ясовується, що петлі забули докупити.", "At the installation you find out nobody bought the hinges.")]
     feats = [(("Докупити", "Shopping list"), ("Що ще купити й доробити по кожному замовленню.", "What is left to buy and finish for each job.")),
              (("Гаманці", "Wallets"), ("Скільки у вас готівки й на картці, у гривні, доларах і євро.", "How much you have in cash and on the card, in hryvnias, dollars and euros.")),
-             (("Люди", "People"), ("Години, аванси й скільки кому винні.", "Hours, advances and what you owe to whom.")),
+             (("Працівники", "Workers"), ("Години, аванси й скільки кому винні.", "Hours, advances and what you owe to whom.")),
              (("Календар", "Calendar"), ("Заміри, монтажі й дні зарплати.", "Measurements, installations and paydays.")),
              (("Чеки", "Receipts"), ("Фото чека зберігається біля витрати на вашому Google Диску.", "The receipt photo is kept with the expense, on your Google Drive.")),
              (("Excel", "Excel"), ("Увесь облік можна вивантажити однією таблицею.", "Export all your records as one spreadsheet."))]
@@ -57,11 +57,11 @@ def mebli(c):
            (("Що буде після 30 днів?", "What happens after 30 days?"), ("Якщо не купите, усі записи залишаться: їх можна дивитися й вивантажити. Додавати нові можна буде після покупки.", "If you don’t buy, all your records stay: you can view and export them. Adding new ones needs a licence.")),
            (("Чи бачите ви мої записи?", "Can you see my records?"), ("Ні. MebliBook має доступ лише до файлів, які сам створив на вашому Диску, а ми їх не отримуємо.", "No. MebliBook can only open the files it created on your Drive, and we do not receive them.")),
            (("Купив новий телефон. Що робити?", "I got a new phone. What now?"), ("Відкрийте MebliBook і увійдіть тим самим акаунтом Google. Записи підтягнуться.", "Open MebliBook and sign in with the same Google account. Your records will come back.")),
-           (("Чи можна без Google?", "Can I use it without Google?"), ("Так. Тоді записи є тільки на цьому пристрої, і копію у файл треба зберігати самому: застосунок про це нагадує. Для ключа після покупки вхід через Google потрібен.", "Yes. Your records then exist on this device only, and you save a backup file yourself; the app reminds you. The licence key does need a Google sign-in.")),
+           (("А якщо в мене немає Google?", "What if I don’t have Google?"), ("Так. Тоді записи є тільки на цьому пристрої, і копію у файл треба зберігати самому: застосунок про це нагадує. Для ключа після покупки вхід через Google потрібен.", "Yes. Your records then exist on this device only, and you save a backup file yourself; the app reminds you. The licence key does need a Google sign-in.")),
            (("А якщо не підійде?", "What if it doesn’t suit me?"), ("Спершу 30 днів безкоштовно. Якщо вже купили й передумали, протягом 14 днів повернемо гроші.", "You get 30 free days first. If you have already bought it and changed your mind, we refund you within 14 days."))]
     if not sale:
         faq = [x for x in faq if x[0][0] not in ("Що буде після 30 днів?", "А якщо не підійде?")]
-        faq = [(t, ("Так. Тоді записи є тільки на цьому пристрої, і копію у файл треба зберігати самому: застосунок про це нагадує.", "Yes. Your records then exist on this device only, and you save a backup file yourself; the app reminds you.")) if t[0] == "Чи можна без Google?" else (t, d) for t, d in faq]
+        faq = [(t, ("MebliBook працює й без нього: усе зберігається всередині застосунку, на вашому телефоні чи комп'ютері. Щоб мати копію, раз на тиждень натискаєте «Зберегти копію» і надсилаєте файл собі в Telegram чи на пошту. Застосунок нагадає. З цього файлу все відновлюється на новому телефоні.", "MebliBook works without it: everything is stored inside the app, on your phone or computer. To have a copy, tap “Save a copy” once a week and send the file to yourself by Telegram or email; the app reminds you. That file restores everything on a new phone.")) if t[0] == "А якщо в мене немає Google?" else (t, d) for t, d in faq]
         safe = safe[:2] + [(("Копія завжди під рукою", "A copy at hand"), ("Усі записи можна зберегти одним файлом або вивантажити в Excel.", "Save all your records as one file or export them to Excel."))]
     q = lambda t: T(*t)
     price = lambda name, n, items, note='': f'<div class="mb-card mb-price"><h3>{name}</h3><div class="mb-uah">{uah(n, r)}</div><div class="mb-usd">{usd(n)}</div><ul>{"".join("<li>" + i + "</li>" for i in items)}</ul>{note}</div>'
@@ -73,7 +73,7 @@ def mebli(c):
 <p class="mb-lead">{T("MebliBook — це облік для меблярів. Записуєте оплати й витрати з телефона, а він показує прибуток з кожного замовлення, борги клієнтів і терміни.", "MebliBook is bookkeeping for furniture makers. You enter payments and expenses on your phone; it shows the profit of every job, what clients owe and what is due.")}</p>
 <div class="mb-row">{go}{b2}</div>
 <p class="mb-small">{T("30 днів безкоштовно. Картка не потрібна.", "30 days free. No card needed.") if sale else T("Скоро. Зараз перевіряємо застосунок у роботі.", "Coming soon. We are testing the app at work.")}</p>
-</div>{shot("home", "MebliBook на телефоні: головний екран", "MebliBook on a phone: the home screen").replace(LAZY, "")}</section>
+</div>{shot("k0", "MebliBook на телефоні: замовлення в роботі", "MebliBook on a phone: jobs in progress").replace(LAZY, "")}</section>
 <section class="mb-band"><div class="mb-in"><h2>{T("Знайомо?", "Sound familiar?")}</h2><ul class="mb-pains">{"".join("<li>" + q(p) + "</li>" for p in pains)}</ul></div></section>
 {show()}
 <section class="mb-band"><div class="mb-in"><h2>{T("Що ще вміє", "What else it does")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in feats)}</div>
