@@ -262,6 +262,13 @@ def write(path, txt):
     e = UA_BTN.sub(lambda m: lang_link(m.group(1), path, 'UA', 'uk'), e)
     _save(en, e)
 
+def book_tags(h):   # price line under the description on every book card
+    for b in ('MebliBook', 'VoltBook', 'HydraBook'):
+        i = h.find(f'color: #2B241D">{b}</div>'); assert i > 0, b
+        e = h.find('</div>', h.find('</div>', i) + 6) + 6
+        h = h[:e] + MB.tag(b, CFG['mebli']) + h[e:]
+    return h
+
 def main():
     for n in os.listdir(OUT):  # keep docs/img (photo source of truth)
         if n == 'img': continue
@@ -269,8 +276,11 @@ def main():
     for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'favicon-48.png', 'favicon-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'CNAME', 'robots.txt'):
         shutil.copy(os.path.join(G, 'static', f), OUT)
     built = []
+    for b in ('MebliBook', 'VoltBook'): MB.tag(b, CFG['mebli'])
+    LANGS['en']['dict'].update(MB.D)   # the cards on the home page are written before the MebliBook page
     for name, fn in (('Main.dc.html', page_main), ('Works.dc.html', page_works)):
         h, ex = fn(); path = PAGES[name]
+        if path == '/': h = book_tags(h)
         write(path, shell(path, *SEO[path], contacts_fix(fix_links(h)), ex, ld_home() if path == '/' else '')); built.append(path)
     pages = []
     for name in ('About.dc.html', 'Apps.dc.html', 'Privacy.dc.html'):
@@ -279,6 +289,7 @@ def main():
             i = h.find('<p style="margin: 0; font-size: 14px; color: #8A7A66">'); h = h[:i] + MB.privacy() + h[i:]
         if name == 'Apps.dc.html':
             i = h.find('>Скоро</span>'); a = h.rfind('<span', 0, i); h = h[:a] + '<a href="/mebli/" class="btn" style="align-self: flex-start; margin-top: auto">Детальніше →</a>' + h[i + 13:]
+        if name == 'Apps.dc.html': h = book_tags(h)
         pages.append((path, h))
     pages += [('/mebli/', part(MB.mebli(CFG['mebli'])))] + ([('/povernennia/', part(MB.refunds()))] if CFG['mebli'].get('sale') else [])
     LANGS['en']['dict'].update(MB.D)

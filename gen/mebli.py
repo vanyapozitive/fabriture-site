@@ -2,6 +2,9 @@
 Every text is written once as T(ua, en); the English goes into the same strings table the generator uses."""
 import html, re
 D = {}
+def tag(book, c):   # the line about money on a book's card: every book is a paid app
+    t = T(f"{usd(c['price']['base'])} один раз, перші 30 днів безкоштовно", f"{usd(c['price']['base'])} once, the first 30 days free") if book == 'MebliBook' and c.get('sale') else T("Буде платним", "Will be a paid app")
+    return f'<div class="bk-pay">{t}</div>'
 LAZY = ' loading="lazy"'
 def T(ua, en): D[' '.join(ua.split())] = en; return ua
 
@@ -38,8 +41,8 @@ def show(app):
 
 def mebli(c):
     sale = c.get('sale'); app, buy = c['app'], c.get('buy'); r = c['rate']; P = c['price']
-    go = f'<a href="{app}" class="mb-btn">{T("Спробувати 30 днів", "Try it for 30 days")}</a>'
-    b2 = f'<a href="{buy}" class="mb-btn mb-btn-o">{T("Купити", "Buy")}</a>' if buy else f'<a href="#price" class="mb-btn mb-btn-o">{T("Скільки коштує", "See the price")}</a>'
+    go = f'<a href="{app}?install" class="mb-btn">{T("Спробувати 30 днів", "Try it for 30 days")}</a>'
+    b2 = f'<a href="{buy}" class="mb-btn mb-btn-o" target="_blank" rel="noopener">{T(f"Купити за {usd(P['base'])}", f"Buy for {usd(P['base'])}")}</a>' if buy else f'<a href="#price" class="mb-btn mb-btn-o">{T("Скільки коштує", "See the price")}</a>'
     if not sale:   # before the sale: what it is and how it works; no price, no trial button
         go = f'<a href="#story" class="mb-btn">{T("Подивитися, як працює", "See how it works")}</a>'
         b2 = go.replace('class="mb-btn"', 'class="mb-btn mb-btn-o"'); go = f'<a href="{app}?install" class="mb-btn">{T("Завантажити MebliBook", "Download MebliBook")}</a>'
@@ -61,32 +64,33 @@ def mebli(c):
            (("Чи бачите ви мої записи?", "Can you see my records?"), ("Ні. MebliBook має доступ лише до файлів, які сам створив на вашому Диску, а ми їх не отримуємо.", "No. MebliBook can only open the files it created on your Drive, and we do not receive them.")),
            (("Купив новий телефон. Що робити?", "I got a new phone. What now?"), ("Відкрийте MebliBook і увійдіть тим самим акаунтом Google. Записи підтягнуться.", "Open MebliBook and sign in with the same Google account. Your records will come back.")),
            (("А якщо в мене немає Google?", "What if I don’t have Google?"), ("Так. Тоді записи є тільки на цьому пристрої, і копію у файл треба зберігати самому: застосунок про це нагадує.", "Yes. Your records then exist on this device only, and you save a backup file yourself; the app reminds you.")),
+           (("Як відкрити застосунок після оплати?", "How do I unlock the app after paying?"), ("Ключ приходить на пошту, яку ви вказали під час оплати. У MebliBook відкрийте «Налаштування», натисніть «Ввести ключ» і вставте його. Не вийшло? Напишіть на info@fabriture.com.", "The key comes to the email address you gave when paying. In MebliBook open “Налаштування” (Settings), tap “Ввести ключ” (Enter key) and paste it. Trouble? Write to info@fabriture.com.")),
            (("А якщо не підійде?", "What if it doesn’t suit me?"), ("Спершу 30 днів безкоштовно. Якщо вже купили й передумали, протягом 14 днів повернемо гроші.", "You get 30 free days first. If you have already bought it and changed your mind, we refund you within 14 days."))]
     if not sale:
-        faq = [x for x in faq if x[0][0] not in ("Що буде після 30 днів?", "А якщо не підійде?")]
+        faq = [x for x in faq if x[0][0] not in ("Що буде після 30 днів?", "Як відкрити застосунок після оплати?", "А якщо не підійде?")]
         faq = [(t, ("MebliBook працює й без нього: усе зберігається всередині застосунку, на вашому телефоні чи комп'ютері. Щоб мати копію, раз на тиждень натискаєте «Зберегти копію» і надсилаєте файл собі в Telegram чи на пошту. Застосунок нагадає. З цього файлу все відновлюється на новому телефоні.", "MebliBook works without it: everything is stored inside the app, on your phone or computer. To have a copy, tap “Save a copy” once a week and send the file to yourself by Telegram or email; the app reminds you. That file restores everything on a new phone.")) if t[0] == "А якщо в мене немає Google?" else (t, d) for t, d in faq]
         safe = safe[:2] + [(("Копія завжди під рукою", "A copy at hand"), ("Усі записи можна зберегти одним файлом або вивантажити в Excel.", "Save all your records as one file or export them to Excel."))]
     q = lambda t: T(*t)
     price = lambda name, n, items, note='': f'<div class="mb-card mb-price"><h3>{name}</h3><div class="mb-uah">{uah(n, r)}</div><div class="mb-usd">{usd(n)}</div><ul>{"".join("<li>" + i + "</li>" for i in items)}</ul>{note}</div>'
-    base = [q(("Об'єкти, гроші, терміни", "Jobs, money, deadlines")), q(("Люди, календар, «Докупити»", "People, calendar, shopping list")), q(("Усі ваші пристрої", "All your devices"))]
+    base = [q(("Об'єкти, гроші, терміни", "Jobs, money, deadlines")), q(("Працівники, календар, «Докупити»", "Workers, calendar, shopping list")), q(("Усі ваші пристрої", "All your devices"))]
     add = [q(("Ваш прайс", "Your price list")), q(("Прорахунок і акт для клієнта", "Quote and completion certificate for the client")), q(("PDF з вашим логотипом", "PDF with your logo"))]
     return f"""<section class="mb-hero"><div>
 <p class="mb-name">MebliBook</p>
 <h1>{T("Скільки ви заробили на останній кухні?", "How much did you earn on your last kitchen?")}</h1>
 <p class="mb-lead">{T("MebliBook — це облік для меблярів. Записуєте оплати й витрати з телефона, а він показує прибуток з кожного замовлення, борги клієнтів і терміни.", "MebliBook is bookkeeping for furniture makers. You enter payments and expenses on your phone; it shows the profit of every job, what clients owe and what is due.")}</p>
 <div class="mb-row">{go}{b2}</div>
-<p class="mb-small">{T("30 днів безкоштовно. Картка не потрібна.", "30 days free. No card needed.") if sale else T("Для iPhone, iPad, Android, Windows і Mac. Поки перевіряємо застосунок у роботі, він безкоштовний.", "For iPhone, iPad, Android, Windows and Mac. Free while we are testing it at work.")}</p>
+<p class="mb-small">{T(f"Платний застосунок: {usd(P['base'])} один раз, без підписки. Перші 30 днів безкоштовно, картка не потрібна.", f"A paid app: {usd(P['base'])} once, no subscription. The first 30 days are free, no card needed.") if sale else T("Для iPhone, iPad, Android, Windows і Mac. Поки перевіряємо застосунок у роботі, він безкоштовний.", "For iPhone, iPad, Android, Windows and Mac. Free while we are testing it at work.")}</p>
 </div>{shot("k0", "MebliBook на телефоні: замовлення в роботі", "MebliBook on a phone: jobs in progress").replace(LAZY, "")}</section>
 <section class="mb-band"><div class="mb-in"><h2>{T("Знайомо?", "Sound familiar?")}</h2><ul class="mb-pains">{"".join("<li>" + q(p) + "</li>" for p in pains)}</ul></div></section>
 {show(app)}
 <section class="mb-band"><div class="mb-in"><h2>{T("Що ще вміє", "What else it does")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in feats)}</div>
-<p class="mb-note">{T("Працюєте з партнером? MebliBook поділить прибуток порівну.", "Working with a partner? MebliBook splits the profit equally.")}<br>{T("Окремо можна докупити прорахунки й PDF для клієнта.", "Quotes and PDFs for the client are available as an add-on.")}</p></div></section>
+<p class="mb-note">{T("Працюєте з партнером? MebliBook поділить прибуток порівну.", "Working with a partner? MebliBook splits the profit equally.")}<br>{T("Скоро додамо прорахунки й PDF для клієнта.", "Quotes and PDFs for the client are coming soon.")}</p></div></section>
 <section class="mb-sec"><div class="mb-in"><h2>{T("Чому можна довірити свої цифри", "Why you can trust it with your numbers")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in safe)}</div></div></section>
 {"" if not sale else f'''<section class="mb-band" id="price"><div class="mb-in"><h2>{T("Ціна", "Price")}</h2>
 <p class="mb-lead">{T("Платите один раз. Це ціна для перших 20 майстрів, далі буде дорожче.", "You pay once. This is the price for the first 20 makers; after that it goes up.")}</p>
-<div class="mb-prices">{price("MebliBook", P["base"], base)}{price(T("Доповнення «Прорахунки й PDF»", "“Quotes and PDF” add-on"), P["addon"], add)}{price(T("Разом", "Both together"), P["bundle"], [T("MebliBook і доповнення", "MebliBook and the add-on"), T("Дешевше, ніж окремо", "Cheaper than buying separately")])}</div>
-<p class="mb-small">{T("Оплата проходить у доларах за курсом вашого банку, сума в гривні приблизна.", "Payment is in US dollars at your bank’s rate; the hryvnia amount is approximate.")} <a href="/povernennia/">{T("Повернення коштів", "Refunds")}</a></p>
-<div class="mb-row">{go}{b2 if buy else ""}</div></div></section>'''}
+<div class="mb-prices mb-two">{price("MebliBook", P["base"], base, f'<div class="mb-row">{b2.replace(" mb-btn-o", "")}</div>')}{price(T("MebliBook з прорахунками й PDF", "MebliBook with quotes and PDF"), P["bundle"], [T("Усе, що в MebliBook", "Everything in MebliBook")] + add, f'<p class="mb-soon">{T("Скоро", "Soon")}</p>')}</div>
+<p class="mb-small">{T("Платите карткою або через PayPal, у доларах за курсом вашого банку; сума в гривні приблизна. Оплату приймає сервіс Freemius, його сторінка англійською.", "Pay by card or PayPal, in US dollars at your bank’s rate; the hryvnia amount is approximate. The payment is handled by Freemius.")} <a href="/povernennia/">{T("Повернення коштів", "Refunds")}</a></p>
+<div class="mb-row">{go}</div></div></section>'''}
 <section class="mb-sec"><div class="mb-in mb-faq"><h2>{T("Питання", "Questions")}</h2>{"".join(f"<details><summary>{q(t)}</summary><p>{q(d)}</p></details>" for t, d in faq)}</div></section>
 <section class="mb-end"><h2>{T("Занесіть один об'єкт і подивіться самі", "Enter one job and see for yourself")}</h2>{go}</section>
 """
