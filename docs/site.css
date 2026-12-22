@@ -115,8 +115,7 @@ body.noscroll{overflow:hidden}
 }
 @media (max-width:480px){.mb-grid{grid-template-columns:1fr}.mb-btn{flex:1 1 auto;justify-content:center}}
 
-/* the show: one app screen per slide, numbered dots on the picture match the numbered lines */
-.mb-line{border-top:1px solid #DDD0B6}
+/* the show: one thought and one number per slide; the ring marks that number on the app screen */
 .mb-showhead{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .mb-nav{display:flex;gap:10px}
 .mb-nav button{width:52px;height:52px;border-radius:26px;border:1px solid #6F5A44;background:#fff;color:#6F5A44;font:700 20px Manrope,sans-serif;cursor:pointer}
@@ -124,24 +123,24 @@ body.noscroll{overflow:hidden}
 .mb-nav button:disabled{opacity:.35;cursor:default}
 .mb-show{margin:0;padding:0;list-style:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .mb-show::-webkit-scrollbar{display:none}
-.mb-slide{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:88px;align-items:center;padding:4px 20px 4px 4px}
-.mb-pic{position:relative;width:100%;max-width:340px}
+.mb-slide{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:72px;align-items:center;padding:4px}
+.mb-pic{position:relative;width:100%;max-width:380px}
 .mb-pic img{display:block;width:100%;height:auto;border-radius:24px;border:1px solid #1E1E1E;box-sizing:border-box}
-.mb-dot,.mb-cap li::before{width:34px;height:34px;border-radius:17px;background:#6F5A44;color:#fff;font:800 16px/34px Manrope,sans-serif;text-align:center}
-.mb-dot{position:absolute;right:-17px;transform:translateY(-50%);box-shadow:0 0 0 4px #fff}
-.mb-num{margin:0 0 10px;font-size:15px;font-weight:700;color:#6B5D4C}
-.mb-cap h3{margin:0 0 26px;font-size:32px;line-height:1.15}
-.mb-cap ol{margin:0;padding:0;list-style:none;counter-reset:c;display:flex;flex-direction:column;gap:20px;max-width:460px}
-.mb-cap li{counter-increment:c;display:grid;grid-template-columns:34px 1fr;gap:16px;align-items:start;font-size:19px;line-height:1.5;color:#2B241D}
-.mb-cap li::before{content:counter(c)}
-.mb-cap li{padding-top:0}
-@media (max-width:820px){.mb-slide{gap:56px}.mb-cap h3{font-size:27px}}
+.mb-ring{position:absolute;box-sizing:border-box;border:3px solid #B5532A;border-radius:12px}
+.mb-num{margin:0 0 14px;font-size:15px;font-weight:700;color:#6B5D4C}
+.mb-cap h3{margin:0;font-size:32px;line-height:1.2}
+.mb-big{margin:18px 0 0;font-size:clamp(48px,6.4vw,84px);line-height:1.05;font-weight:800;color:#6F5A44;white-space:nowrap}
+.mb-say{margin:20px 0 0;font-size:20px;line-height:1.55;color:#2B241D;max-width:480px}
+.mb-note{margin:0;font-size:17px;line-height:1.7;color:#4A3E32}
+@media (max-width:820px){.mb-slide{gap:40px;grid-template-columns:minmax(0,1fr) minmax(0,320px)}.mb-cap h3{font-size:26px}}
 @media (max-width:640px){
-  .mb-slide{grid-template-columns:1fr;gap:28px;align-content:start;align-items:start;padding:4px 20px 4px 4px}
-  .mb-pic{max-width:240px;margin:0 auto}
-  .mb-cap h3{font-size:25px;margin-bottom:18px}
-  .mb-cap ol{gap:14px}
-  .mb-cap li{font-size:17px}
+  .mb-slide{grid-template-columns:1fr;gap:20px;align-content:start}
+  .mb-num{margin-bottom:8px}
+  .mb-cap{min-height:206px}
+  .mb-cap h3{font-size:23px}
+  .mb-big{margin-top:8px;font-size:46px}
+  .mb-say{margin-top:10px;font-size:17px;line-height:1.5}
+  .mb-pic{max-width:300px;margin:0 auto}
 }
 /* long words on the narrowest phones */
 @media (max-width:360px){h1{font-size:29px!important;overflow-wrap:anywhere}}

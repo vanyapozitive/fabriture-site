@@ -1,6 +1,6 @@
 """MebliBook pages: /mebli/ (product), /povernennia/ (refunds) and the MebliBook part of the privacy page.
 Every text is written once as T(ua, en); the English goes into the same strings table the generator uses."""
-import html
+import html, re
 D = {}
 LAZY = ' loading="lazy"'
 def T(ua, en): D[' '.join(ua.split())] = en; return ua
@@ -10,25 +10,27 @@ def uah(n, rate): return f'≈ {round(n * rate / 50) * 50:,} ₴'.replace(',', '
 
 def shot(n, ua, en, cls=''): return f'<img src="/img/mebli/{n}.jpg" alt="{html.escape(T(ua, en))}" width="640" height="1385" loading="lazy" class="mb-shot {cls}">'
 
-# the show: one screen = one slide; marks = where the numbered dots sit on the picture (percent from the top)
+# the show: one kitchen from the deal to the profit; one thought and one number per slide.
+# ring = where that number stands on the picture (left, top, width, height in percent)
 SLIDES = [
- (("Почніть за хвилину", "Start in a minute"), (35.2, 48.6, 67), [("Впишіть назву своєї майстерні.", "Enter the name of your workshop."), ("Додайте своє ім'я.", "Add your own name."), ("Перелічіть, хто з вами працює. Можна й пізніше.", "List who works with you. You can do it later.")]),
- (("Заведіть об'єкт", "Add a job"), (22.4, 57, 79.2), [("Назвіть так, щоб упізнати: кухня, вулиця, ім'я.", "Give it a name you will recognise: kitchen, street, client."), ("Оберіть, на якому етапі робота.", "Choose the stage it is at."), ("Впишіть ціну, про яку домовились.", "Enter the price you agreed on.")]),
- (("Запишіть гроші від клієнта", "Record the client’s payment"), (22.4, 58, 79.3), [("Виберіть об'єкт.", "Pick the job."), ("Впишіть суму в гривні, доларах чи євро.", "Enter the amount in hryvnias, dollars or euros."), ("Вкажіть, куди вона прийшла: готівка чи картка.", "Say where it went: cash or card.")]),
- (("Запишіть витрату", "Record an expense"), (22.4, 71.5, 92.6), [("Сфотографуйте чек, щоб не загубився.", "Take a photo of the receipt so it is never lost."), ("Прив'яжіть витрату до об'єкта.", "Link the expense to a job."), ("Тип підбереться сам за назвою.", "The type is picked from the name.")]),
- (("Побачте, скільки заробили", "See what you earned"), (57.3, 67.1, 79), [("Матеріали й робота людей уже враховані.", "Materials and labour are already counted."), ("Частина прибутку відкладена на загальні потреби.", "Part of the profit is set aside for shared costs."), ("Стільки припадає кожному співвласнику.", "This is each co-owner’s share.")]),
- (("Тримайте всі об'єкти перед очима", "Keep every job in view"), (18.8, 59.3, 76), [("Скільки днів лишилося до здачі.", "Days left until handover."), ("Скільки клієнт ще винен.", "How much the client still owes."), ("На якому етапі робота.", "The stage the job is at.")]),
- (("Не забудьте докупити", "Don’t forget to buy it"), (25.2, 61, 80.2), [("Купили — впишіть ціну, і вона стане витратою об'єкта.", "Bought it? Enter the price and it becomes an expense of that job."), ("Доробили — поставте галочку.", "Finished it? Tick the box."), ("Виберіть гаманець, з якого платили.", "Choose the wallet you paid from.")]),
- (("Знайте, кому скільки винні", "Know who you owe"), (15, 27, 49.7), [("Гортайте місяці.", "Browse the months."), ("Скільки ще треба виплатити людям.", "How much you still have to pay your people."), ("Зелене — людина працювала цього дня.", "Green means the person worked that day.")]),
- (("Рахуйте гроші в кожному гаманці", "Count the money in every wallet"), (4.4, 29.6, 90.6), [("Усе разом, у гривнях.", "The total, in hryvnias."), ("Долари та євро окремо.", "Dollars and euros separately."), ("Обміняли валюту чи зняли з картки — запишіть тут.", "Exchanged currency or withdrew cash? Record it here.")])]
+ (("Домовилися про кухню", "You agreed on a kitchen"), "120 000 ₴", ("Записуєте назву, клієнта й ціну, про яку домовились.", "Enter the name, the client and the price you agreed on."), (1.8, 88, 49.2, 11.9)),
+ (("Клієнт дав завдаток", "The client paid a deposit"), "60 000 ₴", ("Одразу видно, що клієнт винен ще 60 000 ₴, а до здачі лишилося 60 днів.", "You can see at once that the client still owes 60 000 ₴ and there are 60 days to go."), (53.3, 73.2, 28.1, 7.8)),
+ (("Купили плиту й фурнітуру", "You bought boards and fittings"), "62 000 ₴", ("Кожна витрата записана на цю кухню, а не загубилася серед інших.", "Every expense is recorded against this kitchen, not lost among the others."), (2.8, 32.3, 56.1, 8.1)),
+ (("Заплатили помічнику", "You paid your helper"), "18 000 ₴", ("Видно, кому заплатили і за що. Працюєте самі — цього рядка просто не буде.", "You see who was paid and for what. If you work alone, this line simply isn’t there."), (2.8, 45.3, 48, 8.1)),
+ (("Здали кухню. Скільки заробили?", "The kitchen is done. What did you earn?"), "34 000 ₴", ("Стільки лишилося вам. Ще 6 000 ₴ відкладено на інструмент, авто й оренду.", "That is what is left for you. Another 6 000 ₴ is set aside for tools, the car and rent."), (5.9, 90.3, 88.2, 6.6)),
+ (("І так кожне замовлення", "And so with every job"), "80 000 ₴", ("Стільки разом винні клієнти за три замовлення. Нікого не забудете.", "That is what clients owe you for three jobs together. Nobody gets forgotten."), None)]
+NB = '\u00a0'
+def nb(t):   # «60 000 ₴» never breaks across lines; the strings table keeps the same text for the translation
+    r = re.sub(r'(\d) (?=\d{3})', r'\1' + NB, t).replace(' ₴', NB + '₴'); D[' '.join(r.split())] = re.sub(r'(\d) (?=\d{3})', r'\1' + NB, D[' '.join(t.split())]).replace(' ₴', NB + '₴'); return r
 def show():
     n = len(SLIDES); out = ''
-    for i, (t, ys, cap) in enumerate(SLIDES, 1):
-        dots = ''.join(f'<span class="mb-dot" style="top:{y}%" aria-hidden="true">{k}</span>' for k, y in enumerate(ys, 1))
-        out += (f'<li class="mb-slide" id="s{i}"><div class="mb-pic"><img src="/img/mebli/p{i}.jpg" alt="{html.escape(T(*t))}" width="640" height="1050"{" loading=" + chr(34) + "lazy" + chr(34) if i > 2 else ""}>{dots}</div>'
-                f'<div class="mb-cap"><p class="mb-num">{i} / {n}</p><h3>{T(*t)}</h3><ol>' + ''.join('<li>' + T(*c) + '</li>' for c in cap) + '</ol></div></li>')
+    for i, (t, num, cap, ring) in enumerate(SLIDES, 1):
+        box = '<span class="mb-ring" style="left:%s%%;top:%s%%;width:%s%%;height:%s%%" aria-hidden="true"></span>' % ring if ring else ''
+        lz = LAZY if i > 2 else ''
+        out += (f'<li class="mb-slide"><div class="mb-cap"><p class="mb-num">{i} / {n}</p><h3>{T(*t)}</h3><p class="mb-big">{num}</p><p class="mb-say">{nb(T(*cap))}</p></div>'
+                f'<div class="mb-pic"><img src="/img/mebli/k{i}.jpg" alt="{html.escape(T(*t))}" width="640" height="886"{lz}>{box}</div></li>')
     prev, nxt = T("Попередній екран", "Previous screen"), T("Наступний екран", "Next screen")
-    return (f'<section class="mb-sec" id="how"><div class="mb-in"><div class="mb-showhead"><h2>{T("Як це працює", "How it works")}</h2><div class="mb-nav"><button type="button" data-show="-1" aria-label="{prev}">←</button><button type="button" data-show="1" aria-label="{nxt}">→</button></div></div>'
+    return (f'<section class="mb-sec" id="how"><div class="mb-in"><div class="mb-showhead"><h2>{T("Історія однієї кухні", "The story of one kitchen")}</h2><div class="mb-nav"><button type="button" data-show="-1" aria-label="{prev}">←</button><button type="button" data-show="1" aria-label="{nxt}">→</button></div></div>'
             f'<ul class="mb-show" tabindex="0" aria-label="{T("Екрани MebliBook", "MebliBook screens")}">{out}</ul></div></section>')
 
 def mebli(c):
@@ -42,10 +44,10 @@ def mebli(c):
              ("Об'єкт здали, а скільки на ньому заробили — так ніхто й не порахував.", "The job is done, and nobody ever worked out what it earned."),
              ("Чеки в бардачку, терміни в голові, домовленості в месенджері.", "Receipts in the glovebox, deadlines in your head, agreements in a messenger."),
              ("На монтажі з'ясовується, що петлі забули докупити.", "At the installation you find out nobody bought the hinges.")]
-    rows = [("quote2", ("Прорахунок: роботи, матеріали й сума", "Quote: work, materials and total"),
-             ("Прорахунок, який не соромно надіслати", "A quote you can be proud to send"),
-             ("Один раз заносите свій прайс, далі вибираєте позиції й кількість. Клієнт отримує PDF з вашим логотипом і контактами.", "Enter your price list once, then pick items and quantities. The client gets a PDF with your logo and contacts."))]
-    feats = [(("Календар", "Calendar"), ("Заміри, монтажі й дні зарплати.", "Measurements, installations and paydays.")),
+    feats = [(("Докупити", "Shopping list"), ("Що ще купити й доробити по кожному замовленню.", "What is left to buy and finish for each job.")),
+             (("Гаманці", "Wallets"), ("Скільки у вас готівки й на картці, у гривні, доларах і євро.", "How much you have in cash and on the card, in hryvnias, dollars and euros.")),
+             (("Люди", "People"), ("Години, аванси й скільки кому винні.", "Hours, advances and what you owe to whom.")),
+             (("Календар", "Calendar"), ("Заміри, монтажі й дні зарплати.", "Measurements, installations and paydays.")),
              (("Чеки", "Receipts"), ("Фото чека зберігається біля витрати на вашому Google Диску.", "The receipt photo is kept with the expense, on your Google Drive.")),
              (("Excel", "Excel"), ("Увесь облік можна вивантажити однією таблицею.", "Export all your records as one spreadsheet."))]
     safe = [(("Працює без інтернету", "Works offline"), ("На об'єкті немає зв'язку — записуйте далі. Копія оновиться, коли він з'явиться.", "No signal on site? Keep writing. The copy updates once you are back online.")),
@@ -67,15 +69,15 @@ def mebli(c):
     add = [q(("Ваш прайс", "Your price list")), q(("Прорахунок і акт для клієнта", "Quote and completion certificate for the client")), q(("PDF з вашим логотипом", "PDF with your logo"))]
     return f"""<section class="mb-hero"><div>
 <p class="mb-name">MebliBook</p>
-<h1>{T("Облік для тих, хто робить меблі", "Bookkeeping for people who make furniture")}</h1>
-<p class="mb-lead">{T("Видно, скільки ви заробили на кожному об'єкті, хто ще винен і що пора здавати. З телефона, навіть без інтернету.", "See what each job earned, who still owes you and what is due. From your phone, even offline.")}</p>
+<h1>{T("Скільки ви заробили на останній кухні?", "How much did you earn on your last kitchen?")}</h1>
+<p class="mb-lead">{T("MebliBook — це облік для меблярів. Записуєте оплати й витрати з телефона, а він показує прибуток з кожного замовлення, борги клієнтів і терміни.", "MebliBook is bookkeeping for furniture makers. You enter payments and expenses on your phone; it shows the profit of every job, what clients owe and what is due.")}</p>
 <div class="mb-row">{go}{b2}</div>
 <p class="mb-small">{T("30 днів безкоштовно. Картка не потрібна.", "30 days free. No card needed.") if sale else T("Скоро. Зараз перевіряємо застосунок у роботі.", "Coming soon. We are testing the app at work.")}</p>
 </div>{shot("home", "MebliBook на телефоні: головний екран", "MebliBook on a phone: the home screen").replace(LAZY, "")}</section>
 <section class="mb-band"><div class="mb-in"><h2>{T("Знайомо?", "Sound familiar?")}</h2><ul class="mb-pains">{"".join("<li>" + q(p) + "</li>" for p in pains)}</ul></div></section>
 {show()}
-<section class="mb-sec mb-line"><div class="mb-in">{"".join(f'<div class="mb-feat"><div><h2>{q(t)}</h2><p>{q(d)}</p>' + (f'<p class="mb-tag">{T("Доповнення «Прорахунки й PDF»", "“Quotes and PDF” add-on")}</p>' if n == "quote2" else "") + f'</div>{shot(n, *a)}</div>' for n, a, t, d in rows)}</div></section>
-<section class="mb-band"><div class="mb-in"><h2>{T("Що ще є", "Also inside")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in feats)}</div></div></section>
+<section class="mb-band"><div class="mb-in"><h2>{T("Що ще вміє", "What else it does")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in feats)}</div>
+<p class="mb-note">{T("Працюєте з партнером? MebliBook поділить прибуток порівну.", "Working with a partner? MebliBook splits the profit equally.")}<br>{T("Окремо можна докупити прорахунки й PDF для клієнта.", "Quotes and PDFs for the client are available as an add-on.")}</p></div></section>
 <section class="mb-sec"><div class="mb-in"><h2>{T("Чому можна довірити свої цифри", "Why you can trust it with your numbers")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in safe)}</div></div></section>
 {"" if not sale else f'''<section class="mb-band" id="price"><div class="mb-in"><h2>{T("Ціна", "Price")}</h2>
 <p class="mb-lead">{T("Платите один раз. Це ціна для перших 20 майстрів, далі буде дорожче.", "You pay once. This is the price for the first 20 makers; after that it goes up.")}</p>
@@ -113,5 +115,5 @@ def privacy():
         + H % (T("Чого ми не робимо", "What we don’t do"), p("Не продаємо дані, отримані від Google, не показуємо за ними рекламу, не передаємо їх іншим і не навчаємо на них штучний інтелект.", "We do not sell data received from Google, use it for advertising, pass it on to others or train AI on it.")
             + f'<p style="margin: 0; font-size: 18px; line-height: 1.65; color: #4A3E32"><span>{T("Використання й передача даних, отриманих від Google API, відповідають правилам", "MebliBook’s use and transfer of information received from Google APIs adheres to the")}</span> {g}<span>{T(", зокрема вимогам обмеженого використання (Limited Use).", ", including the Limited Use requirements.")}</span></p>')
         + H % (T("Як усе видалити", "How to delete everything"), p("Видаліть папку MebliBook на своєму Google Диску й дані сайту mebli.fabriture.com у браузері. Доступ застосунку до Google можна забрати в налаштуваннях акаунта Google, розділ «Сторонні застосунки й сервіси». Щоб ми видалили дані про ліцензію, напишіть нам.", "Delete the MebliBook folder on your Google Drive and the site data of mebli.fabriture.com in your browser. You can withdraw the app’s access in your Google account settings, under “Third-party apps and services”. To have your licence data deleted, write to us.") + MAIL))
-SEO = {'/mebli/': (T('MebliBook — облік для меблярів · Fabriture', 'MebliBook — bookkeeping for furniture makers · Fabriture'), T("Прибуток з кожного об'єкта, борги клієнтів, терміни, люди й прорахунки. Працює на телефоні без інтернету.", "Profit per job, client debts, deadlines, people and quotes. Works on your phone offline.")),
+SEO = {'/mebli/': (T('MebliBook — облік для меблярів · Fabriture', 'MebliBook — bookkeeping for furniture makers · Fabriture'), T("Прибуток з кожного об'єкта, борги клієнтів, терміни й розрахунки з людьми. Працює на телефоні без інтернету.", "Profit per job, client debts, deadlines and pay. Works on your phone offline.")),
        '/povernennia/': (T('Повернення коштів — Fabriture', 'Refunds — Fabriture'), T('Як повернути гроші за MebliBook: 14 днів від дня оплати, без пояснень.', 'How to get a refund for MebliBook: 14 days from payment, no reason needed.'))}
