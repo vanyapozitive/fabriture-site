@@ -8,6 +8,7 @@
   "sale": true,
   "app": "https://mebli.fabriture.com/",
   "buy": "https://checkout.freemius.com/app/50269/plan/89072/",
+  "buy_bundle": "https://checkout.freemius.com/app/50269/plan/89073/",
   "rate": 45.5,
   "price": {
    "base": 79,
