@@ -1,6 +1,8 @@
 """Build the static site fabriture.com from the approved prototype artboards (gen/proto/*.dc.html).
 Output: ../docs-less root (index.html, roboty/, ...). Run: python3 gen/build.py"""
-import re, json, os, shutil, html
+import re, json, os, shutil, html, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mebli as MB
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G = os.path.join(ROOT, 'gen'); P = os.path.join(G, 'proto')
 OUT = os.path.join(ROOT, 'docs')
@@ -189,9 +191,14 @@ LANGS = {'en': {'prefix': '/en', 'locale': 'en_GB', 'switch': 'EN', 'slugs': {
     '/': '/en/', '/roboty/': '/en/works/', '/pro-nas/': '/en/about/', '/zastosunky/': '/en/apps/', '/pryvatnist/': '/en/privacy/',
     '/kukhni/': '/en/kitchens/', '/shafy/': '/en/wardrobes/', '/mebli-dlia-vannoi/': '/en/bathroom-furniture/', '/spalni/': '/en/bedrooms/',
     '/harderobni/': '/en/walk-in-closets/', '/peredpokoi/': '/en/hallways/', '/komertsiini-prostory/': '/en/commercial-spaces/',
-    '/stinovi-paneli/': '/en/wall-panels/'}}}
+    '/stinovi-paneli/': '/en/wall-panels/', '/mebli/': '/en/mebli/', '/povernennia/': '/en/refunds/'}}}
 for L in LANGS: LANGS[L]['dict'] = json.load(open(os.path.join(G, 'i18n', L + '.json'), encoding='utf-8'))['strings']
 MISSING = set()
+SEO.update(MB.SEO)
+def part(inner):
+    """the common page (header, contacts) with its first section replaced"""
+    h = body(read('Privacy.dc.html')); a = h.find('<section style="padding: 88px'); b = h.find('</section>', a) + 10
+    return h[:a] + inner + h[b:]
 UA_BTN = re.compile(r'<button type="button" style="([^"]*)">UA</button>')
 def lang_link(style, href, label, hl):
     return f'<a href="{href}" hreflang="{hl}" lang="{hl}" class="lang-switch" style="{style}; text-decoration: none; display: flex; align-items: center">{label}</a>'
@@ -260,9 +267,17 @@ def main():
     for name, fn in (('Main.dc.html', page_main), ('Works.dc.html', page_works)):
         h, ex = fn(); path = PAGES[name]
         write(path, shell(path, *SEO[path], contacts_fix(fix_links(h)), ex, ld_home() if path == '/' else '')); built.append(path)
+    pages = []
     for name in ('About.dc.html', 'Apps.dc.html', 'Privacy.dc.html'):
-        path = PAGES[name]
-        write(path, shell(path, *SEO[path], contacts_fix(fix_links(body(read(name)))))); built.append(path)
+        path = PAGES[name]; h = body(read(name))
+        if name == 'Privacy.dc.html':
+            i = h.find('<p style="margin: 0; font-size: 14px; color: #8A7A66">'); h = h[:i] + MB.privacy() + h[i:]
+        if name == 'Apps.dc.html':
+            i = h.find('>Скоро</span>'); a = h.rfind('<span', 0, i); h = h[:a] + '<a href="/mebli/" class="btn" style="align-self: flex-start; margin-top: auto">Детальніше →</a>' + h[i + 13:]
+        pages.append((path, h))
+    pages += [('/mebli/', part(MB.mebli(CFG['mebli']))), ('/povernennia/', part(MB.refunds()))]
+    LANGS['en']['dict'].update(MB.D)
+    for path, h in pages: write(path, shell(path, *SEO[path], contacts_fix(fix_links(h)))); built.append(path)
     for s in SERVICES:
         h, ex, n = page_service(s); path = '/' + s['slug'] + '/'
         h = h.replace('<title>', '')

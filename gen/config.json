@@ -1,1 +1,17 @@
-{"phone": null, "telegram": null, "viber": null, "whatsapp": null, "cf_analytics_token": null}
+{
+ "phone": null,
+ "telegram": null,
+ "viber": null,
+ "whatsapp": null,
+ "cf_analytics_token": null,
+ "mebli": {
+  "app": "https://mebli.fabriture.com/",
+  "buy": null,
+  "rate": 45.5,
+  "price": {
+   "base": 79,
+   "addon": 39,
+   "bundle": 99
+  }
+ }
+}
