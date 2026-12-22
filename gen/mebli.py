@@ -39,7 +39,7 @@ def mebli(c):
     b2 = f'<a href="{buy}" class="mb-btn mb-btn-o">{T("Купити", "Buy")}</a>' if buy else f'<a href="#price" class="mb-btn mb-btn-o">{T("Скільки коштує", "See the price")}</a>'
     if not sale:   # before the sale: what it is and how it works; no price, no trial button
         go = f'<a href="#story" class="mb-btn">{T("Подивитися, як працює", "See how it works")}</a>'
-        b2 = f'<a href="https://www.instagram.com/fabriture_lviv/" class="mb-btn mb-btn-o" target="_blank" rel="noopener">{T("Написати в Instagram", "Message us on Instagram")}</a>'
+        b2 = go.replace('class="mb-btn"', 'class="mb-btn mb-btn-o"'); go = f'<a href="{app}?install" class="mb-btn">{T("Завантажити MebliBook", "Download MebliBook")}</a>'
     pains = [("Завдаток за одну кухню пішов на плиту для іншої, і де чиї гроші — вже не згадати.", "The deposit for one kitchen paid for boards for another, and nobody remembers whose money is whose."),
              ("Об'єкт здали, а скільки на ньому заробили — так ніхто й не порахував.", "The job is done, and nobody ever worked out what it earned."),
              ("Чеки в бардачку, терміни в голові, домовленості в месенджері.", "Receipts in the glovebox, deadlines in your head, agreements in a messenger."),
@@ -53,11 +53,11 @@ def mebli(c):
     safe = [(("Працює без інтернету", "Works offline"), ("На об'єкті немає зв'язку — записуйте далі. Копія оновиться, коли він з'явиться.", "No signal on site? Keep writing. The copy updates once you are back online.")),
             (("Записи лишаються у вас", "Your records stay with you"), ("Вони на вашому пристрої та у вашій папці на Google Диску. На наші сервери вони не потрапляють.", "They live on your device and in your own Google Drive folder. They never reach our servers.")),
             (("Без підписки", "No subscription"), ("Ліцензію купуєте один раз.", "You buy the licence once."))]
-    faq = [(("На чому працює?", "What does it run on?"), ("На iPhone, iPad, Android, Windows і Mac. Відкриваєте в браузері й додаєте іконку на екран. Мова застосунку — українська.", "iPhone, iPad, Android, Windows and Mac. Open it in the browser and add the icon to your screen. The app itself is in Ukrainian.")),
+    faq = [(("На чому працює?", "What does it run on?"), ("На iPhone, iPad, Android, Windows і Mac. Натискаєте «Завантажити», і застосунок підкаже, як поставити іконку саме на ваш пристрій. Мова застосунку — українська.", "iPhone, iPad, Android, Windows and Mac. Tap “Download” and the app shows how to put its icon on your very device. The app itself is in Ukrainian.")),
            (("Що буде після 30 днів?", "What happens after 30 days?"), ("Якщо не купите, усі записи залишаться: їх можна дивитися й вивантажити. Додавати нові можна буде після покупки.", "If you don’t buy, all your records stay: you can view and export them. Adding new ones needs a licence.")),
            (("Чи бачите ви мої записи?", "Can you see my records?"), ("Ні. MebliBook має доступ лише до файлів, які сам створив на вашому Диску, а ми їх не отримуємо.", "No. MebliBook can only open the files it created on your Drive, and we do not receive them.")),
            (("Купив новий телефон. Що робити?", "I got a new phone. What now?"), ("Відкрийте MebliBook і увійдіть тим самим акаунтом Google. Записи підтягнуться.", "Open MebliBook and sign in with the same Google account. Your records will come back.")),
-           (("А якщо в мене немає Google?", "What if I don’t have Google?"), ("Так. Тоді записи є тільки на цьому пристрої, і копію у файл треба зберігати самому: застосунок про це нагадує. Для ключа після покупки вхід через Google потрібен.", "Yes. Your records then exist on this device only, and you save a backup file yourself; the app reminds you. The licence key does need a Google sign-in.")),
+           (("А якщо в мене немає Google?", "What if I don’t have Google?"), ("Так. Тоді записи є тільки на цьому пристрої, і копію у файл треба зберігати самому: застосунок про це нагадує.", "Yes. Your records then exist on this device only, and you save a backup file yourself; the app reminds you.")),
            (("А якщо не підійде?", "What if it doesn’t suit me?"), ("Спершу 30 днів безкоштовно. Якщо вже купили й передумали, протягом 14 днів повернемо гроші.", "You get 30 free days first. If you have already bought it and changed your mind, we refund you within 14 days."))]
     if not sale:
         faq = [x for x in faq if x[0][0] not in ("Що буде після 30 днів?", "А якщо не підійде?")]
@@ -72,7 +72,7 @@ def mebli(c):
 <h1>{T("Скільки ви заробили на останній кухні?", "How much did you earn on your last kitchen?")}</h1>
 <p class="mb-lead">{T("MebliBook — це облік для меблярів. Записуєте оплати й витрати з телефона, а він показує прибуток з кожного замовлення, борги клієнтів і терміни.", "MebliBook is bookkeeping for furniture makers. You enter payments and expenses on your phone; it shows the profit of every job, what clients owe and what is due.")}</p>
 <div class="mb-row">{go}{b2}</div>
-<p class="mb-small">{T("30 днів безкоштовно. Картка не потрібна.", "30 days free. No card needed.") if sale else T("Скоро. Зараз перевіряємо застосунок у роботі.", "Coming soon. We are testing the app at work.")}</p>
+<p class="mb-small">{T("30 днів безкоштовно. Картка не потрібна.", "30 days free. No card needed.") if sale else T("Для iPhone, iPad, Android, Windows і Mac. Поки перевіряємо застосунок у роботі, він безкоштовний.", "For iPhone, iPad, Android, Windows and Mac. Free while we are testing it at work.")}</p>
 </div>{shot("k0", "MebliBook на телефоні: замовлення в роботі", "MebliBook on a phone: jobs in progress").replace(LAZY, "")}</section>
 <section class="mb-band"><div class="mb-in"><h2>{T("Знайомо?", "Sound familiar?")}</h2><ul class="mb-pains">{"".join("<li>" + q(p) + "</li>" for p in pains)}</ul></div></section>
 {show()}
@@ -85,7 +85,7 @@ def mebli(c):
 <p class="mb-small">{T("Оплата проходить у доларах за курсом вашого банку, сума в гривні приблизна.", "Payment is in US dollars at your bank’s rate; the hryvnia amount is approximate.")} <a href="/povernennia/">{T("Повернення коштів", "Refunds")}</a></p>
 <div class="mb-row">{go}{b2 if buy else ""}</div></div></section>'''}
 <section class="mb-sec"><div class="mb-in mb-faq"><h2>{T("Питання", "Questions")}</h2>{"".join(f"<details><summary>{q(t)}</summary><p>{q(d)}</p></details>" for t, d in faq)}</div></section>
-<section class="mb-end"><h2>{T("Занесіть один об'єкт і подивіться самі", "Enter one job and see for yourself") if sale else T("Хочете спробувати серед перших? Напишіть нам", "Want to be among the first to try it? Write to us")}</h2>{go if sale else b2}</section>
+<section class="mb-end"><h2>{T("Занесіть один об'єкт і подивіться самі", "Enter one job and see for yourself")}</h2>{go}</section>
 """
 
 H = '<div style="padding-top: 28px; border-top: 1px solid #DDD0B6"><h2 style="margin: 0 0 10px; font-size: 22px; font-weight: 700; color: #2B241D">%s</h2>%s</div>'
