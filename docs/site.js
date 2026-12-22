@@ -73,9 +73,9 @@
   // MebliBook show: arrows, keyboard, swipe (the browser's own scroll)
   var show = d.querySelector('.mb-show');
   if (show) {
-    var bs = d.querySelectorAll('[data-show]'), n = show.children.length;
+    var bs = d.querySelectorAll('[data-show]'), nav = d.querySelectorAll('.mb-nav [data-show]'), n = show.children.length;
     var at = function () { return Math.round(show.scrollLeft / show.clientWidth); };
-    var paint = function () { var i = at(); bs[0].disabled = i <= 0; bs[1].disabled = i >= n - 1; };
+    var paint = function () { var i = at(); nav[0].disabled = i <= 0; nav[1].disabled = i >= n - 1; };
     var want = null, tm, go = function (s) { want = Math.max(0, Math.min(n - 1, (want === null ? at() : want) + s)); clearTimeout(tm); tm = setTimeout(function () { want = null; }, 700);
       show.scrollTo({ left: want * show.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
     bs.forEach(function (b) { b.addEventListener('click', function () { go(+b.getAttribute('data-show')); }); });

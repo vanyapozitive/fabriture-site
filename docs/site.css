@@ -124,6 +124,14 @@ body.noscroll{overflow:hidden}
 .mb-nav{display:flex;gap:10px}
 .mb-nav button{width:52px;height:52px;border-radius:26px;border:1px solid #6F5A44;background:#fff;color:#6F5A44;font:700 20px Manrope,sans-serif;cursor:pointer}
 @media (hover:hover){.mb-nav button:hover:not(:disabled){background:#6F5A44;color:#fff}}
+.mb-nav .mb-next{background:#6F5A44;color:#fff}
+@media (hover:hover){.mb-nav .mb-next:hover:not(:disabled){background:#2B241D}}
+.mb-step{margin-top:28px;border:0;cursor:pointer;text-align:left}
+.mb-step{gap:6px;font-family:inherit}
+@media (max-width:480px){.mb-step{flex:none;padding:0 20px;font-size:16px}}
+.mb-step i{font-style:normal;display:inline-block;margin-left:2px}
+@media (prefers-reduced-motion:no-preference){.mb-step i{animation:mbgo 1.6s ease-in-out infinite}}
+@keyframes mbgo{50%{transform:translateX(6px)}}
 .mb-nav button:disabled{opacity:.35;cursor:default}
 .mb-show{margin:0;padding:0;list-style:none;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .mb-show::-webkit-scrollbar{display:none}
@@ -142,6 +150,7 @@ body.noscroll{overflow:hidden}
   .mb-cap h3{font-size:23px}
   .mb-big{margin-top:8px;font-size:46px}
   .mb-say{margin-top:10px;font-size:17px;line-height:1.5}
+  .mb-step{margin-top:16px}
   .mb-slide .mb-phone{max-width:264px;margin:0 auto 6px}
 }
 /* long words on the narrowest phones */

@@ -22,15 +22,18 @@ SLIDES = [
 NB = '\u00a0'
 def nb(t):   # «60 000 ₴» never breaks across lines; the strings table keeps the same text for the translation
     r = re.sub(r'(\d) (?=\d{3})', r'\1' + NB, t).replace(' ₴', NB + '₴'); D[' '.join(r.split())] = re.sub(r'(\d) (?=\d{3})', r'\1' + NB, D[' '.join(t.split())]).replace(' ₴', NB + '₴'); return r
-def show():
+def show(app):
     n = len(SLIDES); out = ''
+    def step(i):   # the way forward stands right under the text, named by the next step; the last one leads to the app
+        if i < n: return f'<button type="button" class="mb-btn mb-step" data-show="1"><span>{T("Далі:", "Next:")}</span> <span>{T(*SLIDES[i][0])}</span> <i aria-hidden="true">→</i></button>'
+        return f'<a href="{app}?install" class="mb-btn mb-step">{T("Завантажити MebliBook", "Download MebliBook")}</a>'
     for i, (t, num, cap, ring) in enumerate(SLIDES, 1):
         box = '<span class="mb-ring" style="left:%s%%;top:%s%%;width:%s%%;height:%s%%" aria-hidden="true"></span>' % ring if ring else ''
         lz = LAZY if i > 2 else ''
-        out += (f'<li class="mb-slide"><div class="mb-cap"><p class="mb-num">{i} / {n}</p><h3>{T(*t)}</h3><p class="mb-big">{num}</p><p class="mb-say">{nb(T(*cap))}</p></div>'
+        out += (f'<li class="mb-slide"><div class="mb-cap"><p class="mb-num">{i} / {n}</p><h3>{T(*t)}</h3><p class="mb-big">{num}</p><p class="mb-say">{nb(T(*cap))}</p>{step(i)}</div>'
                 f'<div class="mb-phone"><div class="mb-scr"><div class="mb-view"><img src="/img/mebli/k{i}.jpg" alt="{html.escape(T(*t))}" width="640" height="1247"{lz}>{box}</div></div></div></li>')
     prev, nxt = T("Попередній екран", "Previous screen"), T("Наступний екран", "Next screen")
-    return (f'<section class="mb-sec" id="story"><div class="mb-in"><div class="mb-showhead"><h2>{T("Історія однієї кухні", "The story of one kitchen")}</h2><div class="mb-nav"><button type="button" data-show="-1" aria-label="{prev}">←</button><button type="button" data-show="1" aria-label="{nxt}">→</button></div></div>'
+    return (f'<section class="mb-sec" id="story"><div class="mb-in"><div class="mb-showhead"><h2>{T("Історія однієї кухні", "The story of one kitchen")}</h2><div class="mb-nav"><button type="button" data-show="-1" aria-label="{prev}">←</button><button type="button" class="mb-next" data-show="1" aria-label="{nxt}">→</button></div></div>'
             f'<ul class="mb-show" tabindex="0" aria-label="{T("Екрани MebliBook", "MebliBook screens")}">{out}</ul></div></section>')
 
 def mebli(c):
@@ -75,7 +78,7 @@ def mebli(c):
 <p class="mb-small">{T("30 днів безкоштовно. Картка не потрібна.", "30 days free. No card needed.") if sale else T("Для iPhone, iPad, Android, Windows і Mac. Поки перевіряємо застосунок у роботі, він безкоштовний.", "For iPhone, iPad, Android, Windows and Mac. Free while we are testing it at work.")}</p>
 </div>{shot("k0", "MebliBook на телефоні: замовлення в роботі", "MebliBook on a phone: jobs in progress").replace(LAZY, "")}</section>
 <section class="mb-band"><div class="mb-in"><h2>{T("Знайомо?", "Sound familiar?")}</h2><ul class="mb-pains">{"".join("<li>" + q(p) + "</li>" for p in pains)}</ul></div></section>
-{show()}
+{show(app)}
 <section class="mb-band"><div class="mb-in"><h2>{T("Що ще вміє", "What else it does")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in feats)}</div>
 <p class="mb-note">{T("Працюєте з партнером? MebliBook поділить прибуток порівну.", "Working with a partner? MebliBook splits the profit equally.")}<br>{T("Окремо можна докупити прорахунки й PDF для клієнта.", "Quotes and PDFs for the client are available as an add-on.")}</p></div></section>
 <section class="mb-sec"><div class="mb-in"><h2>{T("Чому можна довірити свої цифри", "Why you can trust it with your numbers")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in safe)}</div></div></section>
