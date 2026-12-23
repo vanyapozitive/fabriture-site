@@ -153,7 +153,7 @@ def shell(path, title, desc, inner, extra='', ld=''):
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Fabriture"><meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:url" content="{url}"><meta property="og:image" content="{DOMAIN}/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{DOMAIN}/{'home-og.jpg' if path == '/' else 'og-image.jpg'}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#F6EFE6">
@@ -179,11 +179,13 @@ SEO = {'/': ('Меблі на замовлення у Львові — Fabriture
 def ld_home():
     """What Google (and its AI overview) should know about the firm: one entity, its name, services and pages."""
     org = {'@type': ['FurnitureStore', 'LocalBusiness'], '@id': DOMAIN + '/#fabriture', 'name': 'Fabriture', 'alternateName': ['Фабрітуре', 'Фабритуре', 'Fabriture меблі на замовлення'], 'url': DOMAIN + '/',
-           'logo': DOMAIN + '/icon-512.png', 'image': DOMAIN + '/og-image.jpg', 'email': 'info@fabriture.com', 'description': SEO['/'][1], 'areaServed': ['Львів', 'Львівська область'],
+           'logo': DOMAIN + '/icon-512.png', 'image': [DOMAIN + '/home-square.jpg', DOMAIN + '/home-og.jpg'], 'email': 'info@fabriture.com', 'description': SEO['/'][1], 'areaServed': ['Львів', 'Львівська область'],
            'address': {'@type': 'PostalAddress', 'addressLocality': 'Львів', 'addressRegion': 'Львівська область', 'addressCountry': 'UA'}, 'sameAs': ['https://www.instagram.com/fabriture_lviv/'],
            'makesOffer': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': s['h1'], 'url': f"{DOMAIN}/{s['slug']}/"}} for s in SERVICES]}
     if CFG.get('phone'): org['telephone'] = CFG['phone']
     site = {'@type': 'WebSite', '@id': DOMAIN + '/#site', 'name': 'Fabriture', 'alternateName': 'fabriture.com', 'url': DOMAIN + '/', 'inLanguage': ['uk', 'en'], 'publisher': {'@id': DOMAIN + '/#fabriture'}}
+    # the photo Google may show next to the home page in search
+    org['photo'] = {'@type': 'ImageObject', 'url': DOMAIN + '/home-square.jpg', 'width': 1100, 'height': 1100}
     return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': [site, org]}, ensure_ascii=False) + '</script>'
 
 def _save(path, txt):
@@ -279,7 +281,7 @@ def main():
     for n in os.listdir(OUT):  # keep docs/img (photo source of truth)
         if n == 'img': continue
         q = os.path.join(OUT, n); shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
-    for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'favicon-48.png', 'favicon-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'CNAME', 'robots.txt'):
+    for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'favicon-48.png', 'favicon-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'home-og.jpg', 'home-square.jpg', 'CNAME', 'robots.txt'):
         shutil.copy(os.path.join(G, 'static', f), OUT)
     shutil.copy(os.path.join(G, 'logo.svg'), os.path.join(OUT, 'img'))
     built = []
