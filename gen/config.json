@@ -10,8 +10,11 @@
   "buy": "https://checkout.freemius.com/app/50269/plan/89072/",
   "buy_bundle": "https://checkout.freemius.com/app/50269/plan/89073/",
   "rate": 45.5,
+  "early": 20,
+  "addon_sale": false,
   "price": {
    "base": 79,
+   "next": 99,
    "addon": 39,
    "bundle": 99
   }

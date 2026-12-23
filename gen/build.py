@@ -30,14 +30,37 @@ def works_data():
     return out
 WORKS = works_data()
 def small(u): return u.replace('.jpg', '-s.jpg')
+# service pages: photo keys sorted by what the photo shows (gen/types.json), not by the cover of the whole object
+TYPES = json.load(open(os.path.join(G, 'types.json')))
+def typed(slug):
+    allf = {re.sub(r'.*/(o\d+-.{4}).*', r'\1', f): f for w in WORKS for f in w['frames']}
+    return [allf[k] for k in TYPES[slug].split()]
+
+FLAG = {'UA': '<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#0057B7" d="M0 0h24v8H0z"/><path fill="#FFD700" d="M0 8h24v8H0z"/></svg>',
+        'EN': '<svg class="flag" viewBox="0 0 24 16" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="M0 0l24 16M24 0L0 16"/><path stroke="#C8102E" stroke-width="1.3" d="M0 0l24 16M24 0L0 16"/><path stroke="#fff" stroke-width="5.4" d="M12 0v16M0 8h24"/><path stroke="#C8102E" stroke-width="3.2" d="M12 0v16M0 8h24"/></svg>'}
+INSTA = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.8"/></svg>'
+def icon(p): return f'<svg class="card-i" viewBox="0 0 48 48" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
+# one meaning per card place, the same on all service pages: fits the room / thought through / from the tape to the finished piece
+ICONS = [icon('<path d="M4 42V6h40v36"/><path d="M2 42h44"/><rect x="11" y="14" width="18" height="28" rx="1"/><path d="M20 14v28M17 26v4M23 26v4"/><rect x="29" y="28" width="9" height="14" rx="1"/><path d="M29 35h9"/>'),
+         icon('<rect x="14" y="6" width="22" height="34" rx="1"/><path d="M14 6L5 10v34l9-4"/><path d="M8.5 25v4"/><path d="M14 17h22M14 27h22M14 33.5h22M23 30.3h4M23 36.8h4"/><circle cx="37" cy="12" r="7" fill="#6F5A44"/><path d="M34 12l2.2 2.2L40 10"/>'),
+         icon('<rect x="3" y="26" width="15" height="15" rx="4"/><circle cx="10.5" cy="33.5" r="3"/><path d="M18 41h6M24 38v6"/><path d="M12 20c2-8 8-11 13-10" stroke-dasharray="0.1 4"/><rect x="29" y="6" width="15" height="24" rx="1"/><path d="M36.5 6v24M34 17v3M39 17v3M31 30v3M42 30v3"/>')]
+def album():
+    b = lambda a, l, p: f'<button type="button" data-a="{a}" class="al-b al-{a}" aria-label="{l}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{p}"/></svg></button>'
+    return ('<div role="dialog" id="album" hidden aria-modal="true" aria-label="Фото роботи"><div class="al-top"><span class="al-t" data-a="title"></span><span class="al-c" data-a="counter"></span>' + b('close', 'Закрити', 'M5 5l14 14M19 5L5 19') + '</div>'
+            '<div class="al-stage" data-a="stage"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" data-a="img" draggable="false">' + b('prev', 'Попереднє фото', 'M15 5l-7 7 7 7') + b('next', 'Наступне фото', 'M9 5l7 7-7 7') + '</div>'
+            '<div class="al-thumbs" data-a="thumbs"><template data-a="thumb"><button type="button" aria-label="Показати це фото"><img src="" alt="" loading="lazy"></button></template></div></div>')
 
 def fix_links(h):
+    # header: no second way to the contacts; «How we work» leads to the block itself from every page
+    h = re.sub(r'<a href="#contacts"[^>]*>Написати нам</a>\s*', '', h).replace('>Роботи</a>', '>Наші роботи</a>')
+    h = re.sub(r'<a href="(?:Main\.dc\.html|/)"([^>]*)>(Як ми працюємо|Детальніше →)</a>', r'<a href="/#how"\1>\2</a>', h)
+    h = h.replace('<div style="max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; text-align: center">', '<div class="nums">')
     for k, v in PAGES.items():
         h = h.replace(f'href="{k}#', f'href="{v}#').replace(f'href="{k}"', f'href="{v}"')
     h = h.replace('href="#how"', 'href="/#how"').replace('href="#top"', 'href="/"')
     h = re.sub(r'/_blob/4bca0aafd5ceba6ee59246ac0d2f3b01', '/img/logo.svg', h)
     h = re.sub(r'/_blob/([0-9a-f]+)', lambda m: '/' + BLOB.get(m.group(1), m.group(0)), h)
-    h = re.sub(r'<a href="#contacts"([^>]*)>Написати в Instagram</a>', r'<a href="https://www.instagram.com/fabriture_lviv/" target="_blank" rel="noopener"\1>Написати в Instagram</a>', h)
+    h = re.sub(r'<a href="#contacts"([^>]*)>Написати в Instagram</a>', r'<a href="https://www.instagram.com/fabriture_lviv/" target="_blank" rel="noopener" class="insta"\1>' + INSTA + r'Написати в Instagram</a>', h)
     return h
 
 SERV_ROW = None
@@ -55,15 +78,13 @@ def contacts_fix(h, active=None):
     h = re.sub(r'<div style="max-width: 900px; text-align: center; font-size: 15px; line-height: 2[^"]*">.*?</div>\n', '', h, flags=re.S)
     links = ' <span class="sep">·</span> '.join(
         f'<a href="/{s["slug"]}/"{" aria-current=\"page\"" if s["slug"] == active else ""}>{s["menu"]}</a>' for s in SERVICES)
-    row = f'<nav class="services-row" aria-label="Що ми робимо"><span>Що ми робимо:</span> {links}</nav>\n'
+    row = f'<nav class="services-row" aria-label="Що ми робимо">{links}</nav>\n'
     i = h.find('<a href="Privacy.dc.html"')
     if i < 0: i = h.find('<a href="/pryvatnist/"')
-    return h[:i] + row + h[i:]
-
-def circle(w, big=False):
-    return (f'<a href="/roboty/#{w["id"]}" class="svc-work"><img src="{small(w["frames"][0])}" alt="{html.escape(w["c"])}" loading="lazy" '
-            f'style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%; border: 1px solid #1E1E1E; box-sizing: border-box">'
-            f'<span>{html.escape(w["c"])}</span></a>')
+    h = h[:i] + row + h[i:]
+    e = h.find('Політика конфіденційності</a>') + len('Політика конфіденційності</a>')
+    y = CFG.get('since', 2026)
+    return h[:e] + f'\n<a href="/umovy/" class="foot-l">Умови використання застосунків</a>\n<div class="copy">© <span data-year="{y}">{y}</span> Fabriture</div>' + h[e:]
 
 # ---------- page builders ----------
 def page_main():
@@ -72,7 +93,7 @@ def page_main():
     tpl = h[a:b]; inner = tpl[tpl.find('>') + 1: tpl.rfind('</sc-for>')]
     circles = ''.join(inner.replace('href="Works.dc.html"', 'href="/roboty/" data-pick')
                       .replace('src="{{w.img}}"', 'src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" loading="lazy"')
-                      .replace('alt="{{w.t}}"', 'alt=""') for _ in range(5))
+                      .replace('alt="{{w.t}}"', 'alt=""') for _ in range(6))
     h = h[:a] + circles + h[b:]
     js = read('Main.dc.html'); js = js[js.find('steps: ['):]
     steps = re.findall(r"\{n:'(\d)',i1:(\w+),i2:(\w+),i3:(\w+),i4:(\w+),i5:(\w+),t:'([^']*)',s:'([^']*)'\}", js)
@@ -102,43 +123,43 @@ def page_works():
              .replace(TYPES_LINE, '').replace('{{w.t}}', html.escape(w['c']))
              .replace('src="{{w.img}}"', f'src="{small(w["frames"][0])}" loading="lazy"'))
         items += x
+    # a new order on every visit; runs before the first paint, search engines and no-script see the usual order
+    items += '<script>(function(g){var a=[].filter.call(g.children,function(x){return x.tagName==="BUTTON"});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}a.forEach(function(x,k){x.hidden=k>11;x.classList.toggle("more-item",k>11);g.appendChild(x)})})(document.currentScript.parentNode)</script>'
     h = h[:a] + items + h[b:]
+    W0 = '<div style="max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 48px 40px">'
+    assert W0 in h; h = h.replace(W0, '<div class="wgrid">')
     h = re.sub(r'<sc-if value="\{\{more\}\}"[^>]*>(.*?)</sc-if>', lambda m: m.group(1), h, flags=re.S)
     h = h.replace('onClick="{{showAll}}"', 'id="show-all"').replace('{{moreLabel}}', f'Показати всі роботи ({len(WORKS)})')
     # dialog: keep markup as a hidden template driven by site.js
     a = h.find('<sc-if value="{{isOpen}}"'); b = h.find('</sc-if>\n\n</div>', a)
-    dlg = h[a:b + 8]
-    dlg = dlg[dlg.find('>') + 1: dlg.rfind('</sc-if>')]
-    dlg = dlg.replace('role="dialog"', 'role="dialog" id="album" hidden', 1)
-    dlg = dlg.replace('{{album.title}}', '').replace('{{album.place}}', '').replace('{{album.counter}}', '')
-    dlg = re.sub(r'<span([^>]*)></span><span([^>]*)></span></div>', r'<span\1 data-a="title"></span><span\2 data-a="place"></span></div>', dlg, count=1)
-    dlg = re.sub(r'<div([^>]*)><span([^>]*)></span>\s*<button', r'<div\1><span\2 data-a="counter"></span>\n<button', dlg, count=1)
-    dlg = dlg.replace('onClick="{{close}}"', 'data-a="close"').replace('onClick="{{album.prev}}"', 'data-a="prev"').replace('onClick="{{album.next}}"', 'data-a="next"')
-    dlg = re.sub(r'<sc-if value="\{\{album\.multi\}\}"[^>]*>(.*?)</sc-if>', r'\1', dlg, flags=re.S)
-    dlg = re.sub(r'src="\{\{album\.img\}\}" alt="[^"]*"', 'src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" data-a="img"', dlg)
-    t0 = dlg.find('<sc-for list="{{album.thumbs}}"'); t1 = dlg.find('</sc-for>', t0) + 9
-    th = dlg[t0:t1]; th = th[th.find('>') + 1: th.rfind('</sc-for>')]
-    dlg = dlg[:t0] + '<template data-a="thumb">' + th.replace('onClick="{{th.pick}}"', '').replace('src="{{th.img}}"', 'src=""').replace('style="{{th.st}}"', 'style="width: 72px; height: 72px; object-fit: cover; border-radius: 8px"') + '</template>' + dlg[t1:]
-    dlg = re.sub(r'<div([^>]*)>(\s*)<template', r'<div\1 data-a="thumbs">\2<template', dlg, count=1)
+    dlg = album()   # one viewer for the works page and the service pages, driven by site.js
     h = h[:a] + dlg + h[b + 8:]
     data = {w['id']: {'t': w['c'], 'f': w['frames']} for w in WORKS}
     return h, '<script>window.FAB_WORKS=' + json.dumps(data, ensure_ascii=False) + ';</script>'
 
 def page_service(s):
-    h = body(read('Kitchens.dc.html'))
-    h = h.replace('Кухні на замовлення у Львові</h1>', s['h1'] + '</h1>')
-    h = re.sub(r'(<h1[^>]*>.*?</h1>\s*<p[^>]*>).*?(</p>)', lambda m: m.group(1) + s['lead'] + m.group(2), h, count=1, flags=re.S)
-    cards = re.findall(r'<div style="font-size: 20px; font-weight: 800">.*?</div><div style="font-size: 16px; line-height: 1.55; color: #F6EFE6">.*?</div>', h)
-    for old, (t, d) in zip(cards, s['cards'] + [['Від заміру до монтажу', 'Замір, проєкт, виготовлення, доставка й встановлення — все робимо самі.']]):
-        h = h.replace(old, f'<div style="font-size: 20px; font-weight: 800">{t}</div><div style="font-size: 16px; line-height: 1.55; color: #F6EFE6">{d}</div>', 1)
-    h = h.replace('>Наші кухні</h2>', '>' + s['works_h'] + '</h2>')
-    ws = [w for w in WORKS if any(k in w['types'] for k in s.get('match', [])) or w['t'] in s.get('names', [])][:8]
-    g0 = h.find('<a href="Works.dc.html#'); g1 = h.rfind('</a>', 0, h.find('</div></section>', g0)) + 4
-    h = h[:g0] + ''.join(circle(w) for w in ws) + h[g1:]
-    return h, '', len(ws)
+    cards = s['cards'] + [['Від заміру до монтажу', 'Замір, проєкт, виготовлення, доставка й встановлення: усе входить у замовлення.']]
+    fr = typed(s['slug']); seen = {}
+    for i, f in enumerate(fr): seen.setdefault(re.search(r'/(o\d+)-', f).group(1), i)
+    first = list(seen.values()) if len(fr) > 10 else []      # one circle of every object first, then the rest
+    order = first + [i for i in range(len(fr)) if i not in first]
+    show = len(order) if len(order) <= 10 else 8
+    hid = ' class="more-item" hidden'
+    ring = ''.join(f'<button type="button" data-open="all" data-at="{i}" aria-label="Відкрити фото"{hid if k >= show else ""}><img src="{small(fr[i])}" alt="{html.escape(s["menu"])}" loading="lazy"></button>' for k, i in enumerate(order))
+    more = f'<div class="svc-more"><button type="button" id="show-all" class="btn"><span>Показати всі</span>&nbsp;({len(fr)})</button></div>' if show < len(order) else ''
+    inner = (f'<section class="svc-hero"><h1>{s["h1"]}</h1><p>{s["lead"]}</p></section>'
+             '<section class="svc-cards">' + ''.join(f'<div class="svc-card">{ICONS[k]}<div><h2>{t}</h2><p>{d}</p></div></div>' for k, (t, d) in enumerate(cards)) + '</section>'
+             f'<section class="svc-works"><h2>{s["works_h"]}</h2><div class="svc-grid">{ring}</div>{more}</section>' + album())
+    return part(inner), '<script>window.FAB_WORKS=' + json.dumps({'all': {'t': s['works_h'], 'f': fr}}, ensure_ascii=False) + ';</script>', len(fr)
+
+def where_we_work(h):   # About: the two drawn stories under the text
+    i = h.find('Де ми працюємо</h2>'); assert i > 0; e = h.find('</section>', i)
+    fig = lambda n, l, t, d: f'<figure><canvas id="{n}" role="img" aria-label="{l}"></canvas><figcaption><b>{t}</b><span>{d}</span></figcaption></figure>'
+    return (h[:e] + '<div class="ways">' + fig('lviv', "Двоє майстрів заносять дошки в майстерню, везуть готові тумби бусом і монтують кухню в будинку", 'Львів та область', 'Замір, виготовлення, монтаж')
+            + fig('online', "Чоловік за комп'ютером проєктує кухню, деталі їдуть у коробці до клієнта і складаються в таку саму кухню", 'Уся Україна, Європа і світ', 'Онлайн-проєкт і деталі') + '</div>\n' + h[e:])
 
 # ---------- shell ----------
-FONT = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+FONT = ''.join(f'<link rel="preload" href="/fonts/manrope-{s}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>' for s in ('cyrillic', 'latin'))   # our own copy, nothing is loaded from Google
 def shell(path, title, desc, inner, extra='', ld=''):
     url = DOMAIN + path
     an = CFG.get('cf_analytics_token')
@@ -170,7 +191,7 @@ def shell(path, title, desc, inner, extra='', ld=''):
 </html>
 '''
 
-SEO = {'/': ('Меблі на замовлення у Львові — Fabriture', 'Кухні, шафи, гардеробні та меблі для комерційних просторів. Проєктуємо в 3D, виготовляємо у власному цеху й монтуємо. 150+ об\'єктів.'),
+SEO = {'/': ('Меблі на замовлення у Львові — Fabriture', 'Кухні, шафи, гардеробні та меблі для комерційних просторів. Проєктуємо в 3D, виготовляємо й монтуємо. 150+ об\'єктів.'),
        '/roboty/': ('Наші роботи — меблі на замовлення · Fabriture', 'Кухні, шафи й гардеробні, які ми зробили для квартир, будинків і комерційних просторів у Львові та області.'),
        '/pro-nas/': ('Про нас — Fabriture, меблі на замовлення у Львові', 'Майстерня меблів на замовлення у Львові: 6+ років досвіду, 150+ об\'єктів, 12+ комерційних просторів. Інші міста — онлайн.'),
        '/zastosunky/': ('Застосунки для майстрів — Fabriture', 'MebliBook, VoltBook і HydraBook — прості застосунки для меблярів, електриків і сантехніків від майстерні Fabriture.'),
@@ -198,7 +219,7 @@ LANGS = {'en': {'prefix': '/en', 'locale': 'en_GB', 'switch': 'EN', 'slugs': {
     '/': '/en/', '/roboty/': '/en/works/', '/pro-nas/': '/en/about/', '/zastosunky/': '/en/apps/', '/pryvatnist/': '/en/privacy/',
     '/kukhni/': '/en/kitchens/', '/shafy/': '/en/wardrobes/', '/mebli-dlia-vannoi/': '/en/bathroom-furniture/', '/spalni/': '/en/bedrooms/',
     '/harderobni/': '/en/walk-in-closets/', '/peredpokoi/': '/en/hallways/', '/komertsiini-prostory/': '/en/commercial-spaces/',
-    '/stinovi-paneli/': '/en/wall-panels/', '/mebli/': '/en/mebli/', '/povernennia/': '/en/refunds/'}}}
+    '/stinovi-paneli/': '/en/wall-panels/', '/mebli/': '/en/mebli/', '/povernennia/': '/en/refunds/', '/umovy/': '/en/terms/'}}}
 for L in LANGS: LANGS[L]['dict'] = json.load(open(os.path.join(G, 'i18n', L + '.json'), encoding='utf-8'))['strings']
 MISSING = set()
 SEO.update(MB.SEO)
@@ -263,11 +284,11 @@ def write(path, txt):
     en = LANGS['en']['slugs'][path]
     alt = f'<link rel="alternate" hreflang="uk" href="{DOMAIN}{path}"><link rel="alternate" hreflang="en" href="{DOMAIN}{en}"><link rel="alternate" hreflang="x-default" href="{DOMAIN}{path}">'
     txt = txt.replace('<link rel="canonical"', alt + '\n<link rel="canonical"')
-    uk = UA_BTN.sub(lambda m: lang_link(m.group(1), en, 'EN', 'en'), txt)
+    uk = UA_BTN.sub(lambda m: lang_link(m.group(1), en, FLAG['EN'] + 'EN', 'en'), txt)
     _save(path, uk)
     e = translate(txt, path, 'en')
     if path == '/mebli/': e = MB.localize(e, 'en')
-    e = UA_BTN.sub(lambda m: lang_link(m.group(1), path, 'UA', 'uk'), e)
+    e = UA_BTN.sub(lambda m: lang_link(m.group(1), path, FLAG['UA'] + 'UA', 'uk'), e)
     _save(en, e)
 
 def book_tags(h):   # price line under the description on every book card
@@ -281,9 +302,10 @@ def main():
     for n in os.listdir(OUT):  # keep docs/img (photo source of truth)
         if n == 'img': continue
         q = os.path.join(OUT, n); shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
-    for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'favicon-48.png', 'favicon-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'home-og.jpg', 'home-square.jpg', 'CNAME', 'robots.txt'):
+    for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'favicon-48.png', 'favicon-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'home-og.jpg', 'home-square.jpg', 'CNAME', 'robots.txt', 'shliakh.js'):
         shutil.copy(os.path.join(G, 'static', f), OUT)
     shutil.copy(os.path.join(G, 'logo.svg'), os.path.join(OUT, 'img'))
+    shutil.copytree(os.path.join(G, 'static', 'fonts'), os.path.join(OUT, 'fonts'))
     built = []
     for b in ('MebliBook', 'VoltBook'): MB.tag(b, CFG['mebli'])
     LANGS['en']['dict'].update(MB.D)   # the cards on the home page are written before the MebliBook page
@@ -299,15 +321,16 @@ def main():
         if name == 'Apps.dc.html':
             i = h.find('>Скоро</span>'); a = h.rfind('<span', 0, i); h = h[:a] + '<a href="/mebli/" class="btn" style="align-self: flex-start; margin-top: auto">Детальніше →</a>' + h[i + 13:]
         if name == 'Apps.dc.html': h = book_tags(h)
+        if name == 'About.dc.html': h = where_we_work(h)
+        if name == 'Apps.dc.html' and CFG['mebli'].get('addon_sale'): h = MB.shop(h, CFG['mebli'])
         pages.append((path, h))
-    pages += [('/mebli/', part(MB.mebli(CFG['mebli'])))] + ([('/povernennia/', part(MB.refunds()))] if CFG['mebli'].get('sale') else [])
+    pages += [('/mebli/', part(MB.mebli(CFG['mebli'])))] + ([('/povernennia/', part(MB.refunds())), ('/umovy/', part(MB.terms()))] if CFG['mebli'].get('sale') else [])
     LANGS['en']['dict'].update(MB.D)
-    for path, h in pages: write(path, shell(path, *SEO[path], contacts_fix(fix_links(h)))); built.append(path)
+    for path, h in pages: write(path, shell(path, *SEO[path], contacts_fix(fix_links(h)), '<script src="/shliakh.js" defer></script>' if path == '/pro-nas/' else '')); built.append(path)
     for s in SERVICES:
         h, ex, n = page_service(s); path = '/' + s['slug'] + '/'
-        h = h.replace('<title>', '')
-        write(path, shell(path, s['title'], s['desc'], contacts_fix(fix_links(h), s['slug']))); built.append(path)
-        print(path, n, 'works')
+        write(path, shell(path, s['title'], s['desc'], contacts_fix(fix_links(h), s['slug']), ex)); built.append(path)
+        print(path, n, 'photos')
     nf = body(read('Privacy.dc.html'))
     a = nf.find('<section style="padding: 88px'); b = nf.find('</section>', a) + 10
     nf = nf[:a] + '<section style="padding: 120px clamp(20px, 4vw, 64px); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px"><h1 style="margin: 0; font-size: clamp(38px, 5vw, 58px); font-weight: 800; color: #2B241D">Сторінку не знайдено</h1><p style="margin: 0; font-size: 18px; color: #4A3E32">Можливо, адреса змінилася. Почніть з головної або перегляньте наші роботи.</p><div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center"><a href="/" class="btn">На головну</a><a href="/roboty/" class="btn btn-o">Наші роботи</a></div></section>' + nf[b:]
