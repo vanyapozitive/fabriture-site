@@ -3,6 +3,7 @@ Output: ../docs-less root (index.html, roboty/, ...). Run: python3 gen/build.py"
 import re, json, os, shutil, html, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mebli as MB
+import guides as GD
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G = os.path.join(ROOT, 'gen'); P = os.path.join(G, 'proto')
 OUT = os.path.join(ROOT, 'docs')
@@ -213,6 +214,7 @@ def _save(path, txt):
     f = os.path.join(OUT, path.strip('/'), 'index.html') if path != '/404' else os.path.join(OUT, '404.html')
     os.makedirs(os.path.dirname(f), exist_ok=True); open(f, 'w', encoding='utf-8').write(txt)
 
+GUIDES = '/mebli/instruktsii/'
 # ---------- languages ----------
 # Ukrainian is the source; every other language is a strings file gen/i18n/<lang>.json (UA text -> translation) + a slug map.
 LANGS = {'en': {'prefix': '/en', 'locale': 'en_GB', 'switch': 'EN', 'slugs': {
@@ -222,7 +224,7 @@ LANGS = {'en': {'prefix': '/en', 'locale': 'en_GB', 'switch': 'EN', 'slugs': {
     '/stinovi-paneli/': '/en/wall-panels/', '/mebli/': '/en/mebli/', '/povernennia/': '/en/refunds/', '/umovy/': '/en/terms/'}}}
 for L in LANGS: LANGS[L]['dict'] = json.load(open(os.path.join(G, 'i18n', L + '.json'), encoding='utf-8'))['strings']
 MISSING = set()
-SEO.update(MB.SEO)
+SEO.update(MB.SEO); SEO[GUIDES] = GD.SEO
 def part(inner):
     """the common page (header, contacts) with its first section replaced"""
     h = body(read('Privacy.dc.html')); a = h.find('<section style="padding: 88px'); b = h.find('</section>', a) + 10
@@ -281,12 +283,14 @@ def translate(txt, path, L):
 
 def write(path, txt):
     if path == '/404': _save(path, txt); return
+    if path == GUIDES:   # Ukrainian only; EN leads to the product page
+        _save(path, UA_BTN.sub(lambda m: lang_link(m.group(1), '/en/mebli/', FLAG['EN'] + 'EN', 'en'), txt)); return
     en = LANGS['en']['slugs'][path]
     alt = f'<link rel="alternate" hreflang="uk" href="{DOMAIN}{path}"><link rel="alternate" hreflang="en" href="{DOMAIN}{en}"><link rel="alternate" hreflang="x-default" href="{DOMAIN}{path}">'
     txt = txt.replace('<link rel="canonical"', alt + '\n<link rel="canonical"')
     uk = UA_BTN.sub(lambda m: lang_link(m.group(1), en, FLAG['EN'] + 'EN', 'en'), txt)
     _save(path, uk)
-    e = translate(txt, path, 'en')
+    e = translate(re.sub(r'<!--ua-->.*?<!--/ua-->', '', txt, flags=re.S), path, 'en')
     if path == '/mebli/': e = MB.localize(e, 'en')
     e = UA_BTN.sub(lambda m: lang_link(m.group(1), path, FLAG['UA'] + 'UA', 'uk'), e)
     _save(en, e)
@@ -302,7 +306,7 @@ def main():
     for n in os.listdir(OUT):  # keep docs/img (photo source of truth)
         if n == 'img': continue
         q = os.path.join(OUT, n); shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
-    for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'favicon-48.png', 'favicon-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'home-og.jpg', 'home-square.jpg', 'CNAME', 'robots.txt', 'shliakh.js'):
+    for f in ('site.css', 'site.js', 'favicon.ico', 'favicon-32.png', 'favicon-48.png', 'favicon-96.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'og-image.jpg', 'home-og.jpg', 'home-square.jpg', 'CNAME', 'robots.txt', 'shliakh.js', 'guides.js'):
         shutil.copy(os.path.join(G, 'static', f), OUT)
     shutil.copy(os.path.join(G, 'logo.svg'), os.path.join(OUT, 'img'))
     shutil.copytree(os.path.join(G, 'static', 'fonts'), os.path.join(OUT, 'fonts'))
@@ -327,6 +331,7 @@ def main():
     pages += [('/mebli/', part(MB.mebli(CFG['mebli'])))] + ([('/povernennia/', part(MB.refunds())), ('/umovy/', part(MB.terms()))] if CFG['mebli'].get('sale') else [])
     LANGS['en']['dict'].update(MB.D)
     for path, h in pages: write(path, shell(path, *SEO[path], contacts_fix(fix_links(h)), '<script src="/shliakh.js" defer></script>' if path == '/pro-nas/' else '')); built.append(path)
+    write(GUIDES, shell(GUIDES, *SEO[GUIDES], contacts_fix(fix_links(part(GD.page(CFG['mebli']['app'])))), GD.ld(DOMAIN) + '<script src="/guides.js" defer></script>'))
     for s in SERVICES:
         h, ex, n = page_service(s); path = '/' + s['slug'] + '/'
         write(path, shell(path, s['title'], s['desc'], contacts_fix(fix_links(h), s['slug']), ex)); built.append(path)
@@ -335,7 +340,7 @@ def main():
     a = nf.find('<section style="padding: 88px'); b = nf.find('</section>', a) + 10
     nf = nf[:a] + '<section style="padding: 120px clamp(20px, 4vw, 64px); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 20px"><h1 style="margin: 0; font-size: clamp(38px, 5vw, 58px); font-weight: 800; color: #2B241D">Сторінку не знайдено</h1><p style="margin: 0; font-size: 18px; color: #4A3E32">Можливо, адреса змінилася. Почніть з головної або перегляньте наші роботи.</p><div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center"><a href="/" class="btn">На головну</a><a href="/roboty/" class="btn btn-o">Наші роботи</a></div></section>' + nf[b:]
     write('/404', shell('/404', 'Сторінку не знайдено — Fabriture', 'Сторінку не знайдено.', contacts_fix(fix_links(nf))).replace('<link rel="canonical" href="https://fabriture.com/404">', '<meta name="robots" content="noindex">'))
-    sm = ''.join(f'<url><loc>{DOMAIN}{p}</loc></url><url><loc>{DOMAIN}{LANGS["en"]["slugs"][p]}</loc></url>' for p in built)
+    sm = ''.join(f'<url><loc>{DOMAIN}{p}</loc></url><url><loc>{DOMAIN}{LANGS["en"]["slugs"][p]}</loc></url>' for p in built) + f'<url><loc>{DOMAIN}{GUIDES}</loc></url>'
     if MISSING: print('MISSING translations:', sorted(MISSING))
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')
     print('built', len(built), 'pages')

@@ -1,6 +1,7 @@
 """MebliBook pages: /mebli/ (product), /povernennia/ (refunds) and the MebliBook part of the privacy page.
 Every text is written once as T(ua, en); the English goes into the same strings table the generator uses."""
 import html, re
+import guides as GD
 D = {}
 def tag(book, c):   # the line about money on a book's card: every book is a paid app
     t = T(f"{usd(c['price']['base'])} один раз, перші 30 днів безкоштовно", f"{usd(c['price']['base'])} once, the first 30 days free") if book == 'MebliBook' and c.get('sale') else T("Буде платним", "Will be a paid app")
@@ -103,6 +104,7 @@ def mebli(c):
 </div>{shot("k0", "MebliBook на телефоні: замовлення в роботі", "MebliBook on a phone: jobs in progress").replace(LAZY, "")}</section>
 <section class="mb-band"><div class="mb-in"><h2>{T("Знайомо?", "Sound familiar?")}</h2><ul class="mb-pains">{"".join("<li>" + q(p) + "</li>" for p in pains)}</ul></div></section>
 {show(app)}
+{GD.teaser()}
 <section class="mb-band" id="features"><div class="mb-in"><h2>{T("Що ще вміє", "What else it does")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in feats)}</div>
 <p class="mb-note">{T("Працюєте з партнером? MebliBook поділить прибуток порівну.", "Working with a partner? MebliBook splits the profit equally.")}<br>{T("Є й прорахунки: ціни з вашого прайсу і PDF для клієнта з вашим логотипом.", "Quotes too: prices from your own price list and a PDF for the client with your logo.")} <a href="{app}?example">{T("Подивитися на прикладі", "See it in a filled-in example")}</a></p></div></section>
 <section class="mb-sec"><div class="mb-in"><h2>{T("Чому можна довірити свої цифри", "Why you can trust it with your numbers")}</h2><div class="mb-grid">{"".join(f"<div><h3>{q(t)}</h3><p>{q(d)}</p></div>" for t, d in safe)}</div></div></section>

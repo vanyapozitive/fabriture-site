@@ -1,0 +1,21 @@
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';import fs from 'fs';
+const F='/home/claude/fabriture-site/gen/static/fonts/manrope-';const u={cyrillic:'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116','cyrillic-ext':'U+0460-052F,U+20B4',latin:'U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193,U+2212','latin-ext':'U+0100-02BA'};
+const css=Object.keys(u).map(s=>`@font-face{font-family:M;font-weight:200 800;src:url(data:font/woff2;base64,${fs.readFileSync(F+s+'-wght-normal.woff2').toString('base64')});unicode-range:${u[s]}}`).join('');
+const cv=['cyrillic','cyrillic-ext','latin'].map(s=>`@font-face{font-family:C;src:url(data:font/woff2;base64,${fs.readFileSync(`fn/node_modules/@fontsource/caveat/files/caveat-${s}-700-normal.woff2`).toString('base64')});unicode-range:${u[s]}}`).join('');
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'});const p=await b.newPage({viewport:{width:1080,height:1920}});
+const icon='data:image/png;base64,'+fs.readFileSync('/home/claude/meblibook/icons/'+fs.readdirSync('/home/claude/meblibook/icons').filter(f=>/512/.test(f)&&!/mask/.test(f))[0]).toString('base64');
+async function R(name,html,bg='transparent'){await p.setContent(`<style>${css}${cv}*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;font-family:M;background:${bg};position:relative;color:#2E3338}</style>${html}`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(150);await p.screenshot({path:name+'.png',omitBackground:true})}
+await R('bg','<div style="position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 55%,#FBF7F1,#EFE4D6)"></div>','#F6EFE6');
+await R('dark','<div style="position:absolute;inset:0;background:radial-gradient(1100px 1100px at 50% 45%,#7A644D,#5C4A38)"></div>','#6F5A44');
+await R('h1','<div style="position:absolute;top:560px;left:40px;right:40px;text-align:center;font-family:C;font-size:158px;line-height:1.08;color:#fff">Скільки ви<br>заробили на<br>останній кухні?</div>');
+await R('h2','<div style="position:absolute;top:1140px;left:60px;right:60px;text-align:center;font-family:C;font-size:88px;line-height:1.2;color:#F3DFC8">Не скільки взяли.<br>Скільки лишилось.</div>');
+const cap=(t,s)=>`<div style="position:absolute;top:190px;left:60px;right:60px;text-align:center"><div style="font-weight:800;font-size:68px;line-height:1.12;letter-spacing:-1.5px;color:#4E3F30">${t}</div>${s?`<div style="margin-top:14px;font-weight:600;font-size:36px;color:#8A7259">${s}</div>`:''}</div>`;
+await R('c_obj',cap('Взяли кухню','назва і ціна'));
+await R('c_pay',cap('Отримали завдаток','видно, скільки клієнт ще винен'));
+await R('c_exp',cap('Купили матеріали','записали витрату на цю кухню'));
+await R('c_left',cap('Ось що лишається вам','MebliBook рахує сам'));
+await R('c_quote',cap('Прорахунок для клієнта','окреме доповнення'));
+await R('c_pdf',cap('Готовий PDF','одразу клієнту в Telegram чи Viber'));
+await R('end1',`<div style="position:absolute;top:560px;left:0;right:0;text-align:center"><img src="${icon}" style="width:250px;height:250px;border-radius:56px;box-shadow:0 24px 60px rgba(0,0,0,.28)"><div style="margin-top:44px;font-weight:800;font-size:100px;letter-spacing:-3px;color:#fff">MebliBook</div><div style="margin-top:10px;font-weight:600;font-size:44px;color:#F3DFC8">Облік для меблярів</div></div>`);
+await R('end2',`<div style="position:absolute;top:1130px;left:0;right:0;text-align:center"><div style="display:inline-block;background:#D96F1A;color:#fff;font-weight:800;font-size:50px;padding:30px 56px;border-radius:28px">30 днів безкоштовно</div><div style="margin-top:44px;font-weight:700;font-size:48px;color:#fff">fabriture.com</div><div style="margin-top:150px;font-weight:500;font-size:28px;color:#D9C6B0">Суми й імена у відео вигадані</div></div>`);
+await b.close();
